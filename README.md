@@ -30,9 +30,9 @@ The json files can be loaded by `breadboard.netlist.Netlist.from_json`
 ## Options
 
 ```
-usage: inference.py [-h] [-o OUTPUT] [--model MODEL] [--model-space {canonical,raw}] [--input-space {canonical,raw}] [--model-type {yolo,rf-detr}] [--conf CONF] inputs [inputs ...]
+usage: inference.py [-h] [-o OUTPUT] [--model MODEL] [--model-space {canonical,raw}] [--input-space {canonical,raw}] [--model-type {yolo,rf-detr}] [--conf CONF] [--component-type {led,resistor}] inputs [inputs ...]
 
-Detect resistors in an image using a pose model
+Detect resistors or LEDs in an image using a pose model
 
 positional arguments:
   inputs                image files or directories
@@ -40,7 +40,7 @@ positional arguments:
 options:
   -h, --help            show this help message and exit
   -o, --output OUTPUT   path to the top level output directory (default: results)
-  --model MODEL         path to the rf-detr or yolo model checkpoint to use (default: checkpoints/rf-detr-704-square-norm-synth10kv0-rp170.pth)
+  --model MODEL         path to the rf-detr or yolo model checkpoint to use. Defaults to checkpoints/rf-detr-704-square-norm-synth10kv0-rp170.pth for resistors, and is required for --component-type led (default: None)
   --model-space {canonical,raw}
                         what space is assumed by the model (rectified or not) (default: canonical)
   --input-space {canonical,raw}
@@ -48,7 +48,28 @@ options:
   --model-type {yolo,rf-detr}
                         autodetected from file extension if left empty (default: None)
   --conf CONF           uses the default confidence from the checkpoint if left empty (default: None)
+  --component-type {led,resistor}
+                        what component the model's class 0 detects (independent of --model-type) (default: resistor)
 ```
+
+### LEDs
+
+`--component-type led` treats class 0 of a standalone, LED-only model as an LED whose two keypoints are its legs. The model must predict class id 0 and exactly two keypoints. The json uses the Breadboard-Classifier `led` type with pins `anode` and `cathode`, and `"attrs": {"direction": "unknown"}`. The two endpoint keypoints do not establish polarity, so the first keypoint is only labelled `anode` as a placeholder and the checker matches the LED either way round. The netlist is named `<image> leds` instead of `<image> resistors`.
+
+```
+uv run inference.py examples --component-type led --model=path/to/led-model.pt
+```
+
+- **The checkpoint must be given explicitly.** The default checkpoint is a resistor model, so `--component-type led` without `--model` (or `run()` with `model_path=None`) exits with an error instead of reading resistor detections as LEDs. This only guarantees that a checkpoint was chosen on purpose: nothing checks that the file really is an LED model, and a resistor checkpoint passed explicitly will still be converted as LEDs.
+- **Outputs are kept separate.** Resistor outputs are written to `<output>/<checkpoint name>/` as before; LED outputs are written to `<output>/led/<checkpoint name>/`, so a resistor and an LED checkpoint with the same file name no longer overwrite each other. Two checkpoints with the same file name of the same component type still share a directory.
+- **Predictions are validated.** Conversion raises a `ValueError` for a missing, negative or out-of-range class id (for example from a model that also detects other classes), and for a detection whose keypoint count does not match the component (two for both resistors and LEDs).
+- **Polarity.** An LED's `direction` is always `unknown` unless `keypoints_to_components` is called with `polarity_known=[True]` for its class, which means the model's keypoint order is established as anode then cathode. That is not used by `inference.py`, and it requires `dedup=False` because deduplication merges detections that share holes in either order.
+
+The conversion can be exercised without a trained model using simulated predictions:
+```bash
+uv run python -m unittest discover -s tests -t .
+```
+The tests build synthetic keypoints from the real hole coordinates, and also run real `ultralytics` `Results` objects through `predict_yolo`. The YOLO and RF-DETR models themselves, image loading and board rectification are mocked, so the tests do not show how a real checkpoint behaves.
 
 ## API Example
 

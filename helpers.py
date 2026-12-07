@@ -1,6 +1,6 @@
 from PIL import ImageFont
-from breadboard.rectify import template_holes
-from breadboard.netlist import Component, Pin
+from physical_holes import physical_holes as template_holes
+from breadboard.netlist import Component, Pin, UNKNOWN
 
 from collections import Counter
 
@@ -74,7 +74,26 @@ def remap_keypoints(keypoints: sv.KeyPoints, mat3: np.ndarray) -> sv.KeyPoints:
 
     return new_keypoints
 
-def keypoints_to_components(class_names: list[str], keypoints: sv.KeyPoints, pin_keypoint_masks: np.ndarray | None = None, dedup=True) -> list[Component]:
+def _component_attrs(type_name: str, attrs: dict | None, polarity_known: bool) -> dict:
+    """Copy of the configured attrs. An LED's direction is "unknown" unless its polarity is explicitly established."""
+    attrs = dict(attrs) if attrs else {}
+    if type_name == "led":
+        if polarity_known:
+            if "direction" in attrs:
+                raise ValueError("an LED with known polarity cannot also set a direction attribute")
+        else:
+            attrs.setdefault("direction", UNKNOWN)
+    return attrs
+
+def keypoints_to_components(
+    class_names: list[str],
+    keypoints: sv.KeyPoints,
+    pin_keypoint_masks: np.ndarray | None = None,
+    dedup=True,
+    pin_names: list[list[str]] | None = None,
+    component_attrs: list[dict] | None = None,
+    polarity_known: list[bool] | None = None,
+) -> list[Component]:
     """Snap detected keypoints to breadboard pin positions and return a list of ``Breadboard-Classifier`` ``Component`` objects
 
     Args:
@@ -83,10 +102,28 @@ def keypoints_to_components(class_names: list[str], keypoints: sv.KeyPoints, pin
             If originally detected in the raw image space they need to be first converted with ``remap_keypoints(keypoints, rect.photo_to_canonical)``.
         pin_keypoint_masks: (n_classes, n_keypoints) mask of which keypoints correspond to pin connections. If None all keypoints are assumed to be pins.
         dedup: merge detections that share the same set of pinholes.
+        pin_names: per-class names for the selected pin keypoints, in keypoint order (e.g. ``[["anode", "cathode"]]``).
+            If None, pins are numbered "1", "2", ... Each class's list must be as long as its number of selected pins.
+        component_attrs: per-class ``Component.attrs`` (e.g. ``[{"color": "red"}]``). If None, components have no attrs.
+            Components of type "led" always get ``{"direction": "unknown"}`` added unless ``polarity_known`` says otherwise,
+            because two endpoint keypoints alone do not establish which leg is the anode.
+        polarity_known: per-class flag for LED classes whose keypoint order is established as anode then cathode. Defaults to
+            False for every class. Deduplication merges detections with the same holes in either order, so it
+            cannot be used together with known polarity (pass ``dedup=False``).
+
+    Raises:
+        ValueError: if a detection's class_id is missing, negative, or has no entry in ``class_names`` or the supplied
+            per-class configuration, or if its keypoint count does not match the configuration.
     
     Returns:
         a list of Component objects extracted from keypoints. Pin confidence is the detection confidence for the whole component.
     """
+
+    if len(keypoints) > 0 and keypoints.class_id is None:
+        raise ValueError("keypoints.class_id is required to choose each detection's component class")
+
+    if dedup and polarity_known is not None and any(polarity_known):
+        raise ValueError("known polarity needs polarity-aware deduplication, which is not implemented; pass dedup=False")
 
     ids = []
     all_holes = []
@@ -95,17 +132,28 @@ def keypoints_to_components(class_names: list[str], keypoints: sv.KeyPoints, pin
 
     for i, item in enumerate(keypoints):
         confidence=float(keypoints.detection_confidence[i])
-        cid = keypoints.class_id[i]
+        cid = int(keypoints.class_id[i])
         xy = keypoints.xy[i]
+
+        if not 0 <= cid < len(class_names):
+            raise ValueError(f"detection {i} has class_id {cid}, but class_names only defines class ids 0 to {len(class_names) - 1}")
+        for what, per_class in (("pin_keypoint_masks", pin_keypoint_masks), ("pin_names", pin_names), ("component_attrs", component_attrs), ("polarity_known", polarity_known)):
+            if per_class is not None and cid >= len(per_class):
+                raise ValueError(f"{what} has no entry for class_id {cid} ({class_names[cid]!r})")
         
         if pin_keypoint_masks is not None:
             pin_mask = pin_keypoint_masks[cid]
+            if len(pin_mask) != len(xy):
+                raise ValueError(f"detection {i} has {len(xy)} keypoints, but the pin mask for class {class_names[cid]!r} expects {len(pin_mask)}")
         else:
             pin_mask = np.ones(len(xy), dtype=bool)
 
         holes = [
             hole_at(pos) for pos in xy[pin_mask]
         ]
+
+        if pin_names is not None and len(pin_names[cid]) != len(holes):
+            raise ValueError(f"class {class_names[cid]!r} has {len(holes)} pin keypoints but pin_names lists {len(pin_names[cid])}")
 
         all_holes.append(holes)
 
@@ -126,16 +174,26 @@ def keypoints_to_components(class_names: list[str], keypoints: sv.KeyPoints, pin
 
     for i, _ in best_detections.values():
         confidence=float(keypoints.detection_confidence[i])
+        cid = int(keypoints.class_id[i])
+
+        names = pin_names[cid] if pin_names is not None else [str(j + 1) for j in range(len(all_holes[i]))]
 
         component = Component(
             id=ids[i],
-            type=class_names[keypoints.class_id[i]],
+            type=class_names[cid],
 
             # keypoints.data["covariance"] might be useful for a per-keypoint score later
             # this just reuses the overall detection confidence. All keypoints of an instance have the same value
             pins={
-                str(j + 1): Pin(hole=h, confidence=confidence) for j, h in enumerate(all_holes[i])
-            }
+                name: Pin(hole=h, confidence=confidence) for name, h in zip(names, all_holes[i])
+            },
+
+            # copied so components never share one mutable dict
+            attrs=_component_attrs(
+                class_names[cid],
+                component_attrs[cid] if component_attrs is not None else None,
+                polarity_known is not None and bool(polarity_known[cid]),
+            ),
         )
 
         components.append(component)
