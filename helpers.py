@@ -1,5 +1,5 @@
 from PIL import ImageFont
-from breadboard.rectify import template_holes
+from physical_holes import physical_holes as template_holes
 from breadboard.netlist import Component, Pin, UNKNOWN
 
 from collections import Counter

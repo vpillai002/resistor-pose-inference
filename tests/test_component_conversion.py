@@ -36,7 +36,7 @@ from inference import COMPONENT_CONFIGS, DEFAULT_RESISTOR_MODEL, build_parser
 
 from breadboard.graph import equivalent
 from breadboard.netlist import Component, Netlist, Pin
-from breadboard.rectify import template_holes
+from physical_holes import physical_holes as template_holes
 
 HOLES = template_holes()
 
