@@ -139,7 +139,7 @@ def run(model_path: Path | None, image_paths: list[Path], input_space: Literal["
 
     match model_type:
         case "rf-detr":
-            model = RFDETRKeypointPreview(pretrain_weights=model_path)
+            model = RFDETRKeypointPreview(pretrain_weights=model_path, **({"device": "cpu"} if component_type == "led" else {}))
         case "yolo":
             model = YOLO(model_path)
         case _:
