@@ -30,9 +30,9 @@ The json files can be loaded by `breadboard.netlist.Netlist.from_json`
 ## Options
 
 ```
-usage: inference.py [-h] [-o OUTPUT] [--model MODEL] [--model-space {canonical,raw}] [--input-space {canonical,raw}] [--model-type {yolo,rf-detr}] [--conf CONF] [--component-type {led,resistor}] inputs [inputs ...]
+usage: inference.py [-h] [-o OUTPUT] [--model MODEL] [--model-space {canonical,raw}] [--input-space {canonical,raw}] [--model-type {yolo,rf-detr}] [--conf CONF] [--component-type {led,resistor,wire}] [--device DEVICE] inputs [inputs ...]
 
-Detect resistors or LEDs in an image using a pose model
+Detect resistors, LEDs or jumper wires in an image using a pose model
 
 positional arguments:
   inputs                image files or directories
@@ -40,7 +40,7 @@ positional arguments:
 options:
   -h, --help            show this help message and exit
   -o, --output OUTPUT   path to the top level output directory (default: results)
-  --model MODEL         path to the rf-detr or yolo model checkpoint to use. Defaults to checkpoints/rf-detr-704-square-norm-synth10kv0-rp170.pth for resistors, and is required for --component-type led (default: None)
+  --model MODEL         path to the rf-detr or yolo model checkpoint to use. Defaults to checkpoints/rf-detr-704-square-norm-synth10kv0-rp170.pth for resistors, and is required for --component-type led and wire (default: None)
   --model-space {canonical,raw}
                         what space is assumed by the model (rectified or not) (default: canonical)
   --input-space {canonical,raw}
@@ -48,9 +48,18 @@ options:
   --model-type {yolo,rf-detr}
                         autodetected from file extension if left empty (default: None)
   --conf CONF           uses the default confidence from the checkpoint if left empty (default: None)
-  --component-type {led,resistor}
+  --component-type {led,resistor,wire}
                         what component the model's class 0 detects (independent of --model-type) (default: resistor)
+  --device DEVICE       device to run the model on, e.g. cpu, cuda, cuda:0 or mps. Leave empty to let the framework choose (RF-DETR LED models default to cpu) (default: None)
 ```
+
+### Hole names
+
+Hole names in the json, the debug images and `keypoints_to_components` are not Breadboard-Classifier's own template labels. They come from `physical_holes()` in `physical_holes.py`, which relabels the base grid of holes without moving any coordinates: the row letter is reversed (`a`<->`j`, `b`<->`i`, `c`<->`h`, `d`<->`g`, `e`<->`f`) and the column becomes `64 - column`. For example the hole that Breadboard-Classifier's template calls `e12` is called `f52`, and `a1` is called `j63`. Power rail holes (`p1+:9`, `p2-:21`, ...) keep their original names. `helpers.py` imports `physical_holes` under the name `template_holes`, so anything that wants these names should use `helpers.hole_at` or `physical_holes`, not `breadboard.rectify.template_holes`, which is the other convention.
+
+- Strips map to strips under this relabelling, so which holes are electrically joined is the same in both conventions, and the checker's verdicts do not depend on the convention as long as one circuit uses only one of them. The tests check this.
+- It is not the convention Breadboard-Classifier's own board model uses. Its geometry (`breadboard.board.hole_position`) agrees with its template labels and not with these ones. Anything that uses that geometry or the photo overlay helpers (`Rectification.to_photo`, `photo_holes`) will put these hole names in the wrong place. Which convention matches the labels printed on the board has not been checked against a real photo.
+- Do not change the row, column or rail mapping without agreeing it first. `tests/test_component_conversion.py` pins the current mapping, so a change shows up as failing tests.
 
 ### LEDs
 
@@ -70,6 +79,24 @@ The conversion can be exercised without a trained model using simulated predicti
 uv run python -m unittest discover -s tests -t .
 ```
 The tests build synthetic keypoints from the real hole coordinates, and also run real `ultralytics` `Results` objects through `predict_yolo`. The YOLO and RF-DETR models themselves, image loading and board rectification are mocked, so the tests do not show how a real checkpoint behaves.
+
+### Jumper wires
+
+`--component-type wire` treats class 0 of a standalone, wire-only model as a jumper wire whose two keypoints are its two ends.
+
+```
+uv run inference.py examples --component-type wire --model=path/to/wire-model.pt
+```
+
+- **Schema.** The json uses the Breadboard-Classifier `wire` type: pins named `"1"` and `"2"`, no polarity, and no `attrs` (the dependency only allows a `direction` on an LED, and never uses a wire's colour). A wire's two ends are interchangeable, so the same wire detected in either order has the same id and the same holes, and only which end is called `"1"` differs. The netlist is named `<image> wires`.
+- **Endpoints** are snapped to the nearest hole like the other components, and can be board holes or power rail holes, for example `i27` and `p2-:21`. Hole names follow the convention above.
+- **The checkpoint must be given explicitly**, and outputs are written to `<output>/wire/<checkpoint name>/`, for the same reasons as for LEDs. Resistor, LED and wire outputs for the same checkpoint file name no longer overwrite each other.
+- **Predictions are validated** in the same way: the model must predict class id 0 and exactly two keypoints.
+- **Running the checker.** The json can be checked with Breadboard-Classifier, for example `python -m breadboard check <json>`; a wire with both ends in one strip or on one rail is reported as a shorted component. The checks that involve power (a wire joining power to ground, an LED without a resistor) and the comparison with a lab need the Metro Mini (`mcu`) in the circuit, because it supplies power and ground and anchors the match; without one they find nothing, and a circuit can wrongly match a lab. This tool does not detect the Metro Mini. The resistor, LED and wire models each write their own json when run separately; they are not combined into one circuit yet.
+
+### Device
+
+`--device cpu` (or `cuda`, `cuda:0`, `mps`, ...) runs the model on that device for any component type and either framework. The two frameworks take the device in different places: RF-DETR when the model is built (a model config field), and YOLO as an argument to each prediction. Without `--device`, nothing changes from before: RF-DETR LED models are built on the CPU (the Mac compatibility fix), and every other model is left to its framework's own choice of device.
 
 ## API Example
 

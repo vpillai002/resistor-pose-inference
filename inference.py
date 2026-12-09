@@ -1,12 +1,13 @@
-"""Detect resistors or LEDs in an image with a YOLO or RF-DETR pose model.
+"""Detect resistors, LEDs or jumper wires in an image with a YOLO or RF-DETR pose model.
 
 This script processes input images or directories to identify and locate resistors
-(or LEDs, with --component-type led) using a specified pose estimation model. It supports both YOLO and RF-DETR
+(or LEDs / jumper wires, with --component-type led / wire) using a specified pose estimation model. It supports both YOLO and RF-DETR
 architectures and handles coordinate transformations between raw and canonical spaces.
 
 Example Usage:
     uv run inference.py --model path/to/weights.pth --output ./results img1.jpg img2.jpg
     uv run inference.py --model path/to/led_weights.pt --component-type led img1.jpg
+    uv run inference.py --model path/to/wire_weights.pt --component-type wire --device cpu img1.jpg
 """
 
 from helpers import keypoints_to_components, draw_keypoints, resize_width, remap_keypoints, draw_components
@@ -48,6 +49,9 @@ class ComponentConfig:
     default_model: Path | None = None
     # outputs go to <out_dir>/<output_subdir>/<checkpoint stem>; empty keeps the original <out_dir>/<checkpoint stem>
     output_subdir: str = ""
+    # device RF-DETR is built on when --device is not given. None leaves RF-DETR to pick one itself.
+    # YOLO ignores this: it only gets a device from an explicit --device
+    default_rfdetr_device: str | None = None
 
 COMPONENT_CONFIGS = {
     "resistor": ComponentConfig(CLASS_NAMES, PIN_KEYPOINT_MASKS, default_model=DEFAULT_RESISTOR_MODEL),
@@ -60,6 +64,16 @@ COMPONENT_CONFIGS = {
         component_attrs=[{"direction": "unknown"}],
         netlist_label="leds",
         output_subdir="led",
+        default_rfdetr_device="cpu",  # RF-DETR's automatic device choice failed on Mac CPUs for LED inference
+    ),
+    # A jumper wire is unpolarised and its two ends are interchangeable, so it keeps the default numbered pins
+    # ("1", "2") that Breadboard-Classifier's wire type expects, and takes no direction attribute.
+    # No default checkpoint, for the same reason as LEDs
+    "wire": ComponentConfig(
+        ["wire"],
+        np.array([[1, 1]], dtype=bool),
+        netlist_label="wires",
+        output_subdir="wire",
     ),
 }
 
@@ -126,7 +140,12 @@ def infer_model_type(model_path: Path) -> Literal["rf-detr", "yolo"] | None:
     else:
         return None
 
-def run(model_path: Path | None, image_paths: list[Path], input_space: Literal["canonical", "raw"], model_space: Literal["canonical", "raw"], model_type: Literal["rf-detr", "yolo"], out_dir: Path = Path("./results"), component_type: str = "resistor", **kwargs):
+def run(model_path: Path | None, image_paths: list[Path], input_space: Literal["canonical", "raw"], model_space: Literal["canonical", "raw"], model_type: Literal["rf-detr", "yolo"], out_dir: Path = Path("./results"), component_type: str = "resistor", device: str | None = None, **kwargs):
+    """Run one standalone model over the images. ``device`` (e.g. "cpu") overrides the framework's own device choice.
+
+    RF-DETR takes its device when it is constructed, YOLO takes it as a ``predict`` argument, so it is applied to each
+    in its own way. Without ``device``, RF-DETR uses the component type's ``default_rfdetr_device`` and YOLO is left alone.
+    """
 
     config = COMPONENT_CONFIGS.get(component_type)
     if config is None:
@@ -137,11 +156,17 @@ def run(model_path: Path | None, image_paths: list[Path], input_space: Literal["
     if model_space == "raw" and input_space == "canonical":
         print(f"Warning: unable to map 'canonical' input images to the requested 'raw' space for inference")
 
+    # kwargs are the predict arguments (conf / threshold). YOLO's device is one of them, RF-DETR's is not
+    predict_kwargs = dict(kwargs)
+
     match model_type:
         case "rf-detr":
-            model = RFDETRKeypointPreview(pretrain_weights=model_path, **({"device": "cpu"} if component_type == "led" else {}))
+            rfdetr_device = device if device is not None else config.default_rfdetr_device
+            model = RFDETRKeypointPreview(pretrain_weights=model_path, **({"device": rfdetr_device} if rfdetr_device is not None else {}))
         case "yolo":
             model = YOLO(model_path)
+            if device is not None:
+                predict_kwargs["device"] = device
         case _:
             raise SystemExit(f"Unknown model type '{model_type}'. Pass yolo or rf-detr explicitly to --model-type")
 
@@ -156,9 +181,9 @@ def run(model_path: Path | None, image_paths: list[Path], input_space: Literal["
     for image, path in load_images(image_paths, should_rectify):
         match model_type:
             case "rf-detr":
-                keypoints = model.predict(image, **kwargs)
+                keypoints = model.predict(image, **predict_kwargs)
             case "yolo":
-                keypoints = predict_yolo(model, image, **kwargs)
+                keypoints = predict_yolo(model, image, **predict_kwargs)
             case _:
                 raise ValueError("model_type must be one of 'rf-detr', 'yolo'")
         
@@ -208,15 +233,16 @@ def run(model_path: Path | None, image_paths: list[Path], input_space: Literal["
             print("-", c.type, [p.hole for p in c.pins.values()])
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Detect resistors or LEDs in an image using a pose model", formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+    parser = argparse.ArgumentParser(description="Detect resistors, LEDs or jumper wires in an image using a pose model", formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument("inputs", nargs="+", help="image files or directories")
     parser.add_argument("-o", "--output", type=Path, default=Path("results"), help="path to the top level output directory")
-    parser.add_argument("--model", type=Path, default=None, help=f"path to the rf-detr or yolo model checkpoint to use. Defaults to {DEFAULT_RESISTOR_MODEL} for resistors, and is required for --component-type led")
+    parser.add_argument("--model", type=Path, default=None, help=f"path to the rf-detr or yolo model checkpoint to use. Defaults to {DEFAULT_RESISTOR_MODEL} for resistors, and is required for --component-type led and wire")
     parser.add_argument("--model-space", choices=["canonical", "raw"], default="canonical", help="what space is assumed by the model (rectified or not)")
     parser.add_argument("--input-space", choices=["canonical", "raw"], default="raw", help="what space the input images are in (rectified or not)")
     parser.add_argument("--model-type", choices=["yolo", "rf-detr"], help="autodetected from file extension if left empty")
     parser.add_argument("--conf", type=float, help="uses the default confidence from the checkpoint if left empty")
     parser.add_argument("--component-type", choices=sorted(COMPONENT_CONFIGS), default="resistor", help="what component the model's class 0 detects (independent of --model-type)")
+    parser.add_argument("--device", help="device to run the model on, e.g. cpu, cuda, cuda:0 or mps. Leave empty to let the framework choose (RF-DETR LED models default to cpu)")
 
     return parser
 
@@ -244,7 +270,7 @@ def main():
             case "rf-detr":
                 extra_args = {"threshold": args.conf}
 
-    run(model_path, image_paths, args.input_space, args.model_space, model_type=model_type, out_dir=args.output, component_type=args.component_type, **extra_args)
+    run(model_path, image_paths, args.input_space, args.model_space, model_type=model_type, out_dir=args.output, component_type=args.component_type, device=args.device, **extra_args)
 
 if __name__ == "__main__":
     main()
