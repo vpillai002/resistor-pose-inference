@@ -4,13 +4,20 @@ This script processes input images or directories to identify and locate resisto
 (or LEDs / jumper wires, with --component-type led / wire) using a specified pose estimation model. It supports both YOLO and RF-DETR
 architectures and handles coordinate transformations between raw and canonical spaces.
 
+With --circuit it instead runs several models (see circuit.py and the README) and writes one combined circuit per image.
+
 Example Usage:
     uv run inference.py --model path/to/weights.pth --output ./results img1.jpg img2.jpg
     uv run inference.py --model path/to/led_weights.pt --component-type led img1.jpg
     uv run inference.py --model path/to/wire_weights.pt --component-type wire --device cpu img1.jpg
+    uv run inference.py --circuit examples/circuit_manifest.json --lab examples/circuit_lab.json img1.jpg
 """
 
 from helpers import keypoints_to_components, draw_keypoints, resize_width, remap_keypoints, draw_components
+from circuit import (
+    CircuitError, CircuitManifest, CircuitReport, build_mcu, find_conflicts, load_lab, load_manifest, merge_components,
+    validate_circuit,
+)
 
 from breadboard.rectify import rectify, load_photo
 from breadboard.netlist import Netlist
@@ -18,6 +25,8 @@ from breadboard.netlist import Netlist
 from typing import Literal
 
 from dataclasses import dataclass
+
+import json
 
 from rfdetr import RFDETRKeypointPreview
 from ultralytics import YOLO
@@ -140,24 +149,25 @@ def infer_model_type(model_path: Path) -> Literal["rf-detr", "yolo"] | None:
     else:
         return None
 
-def run(model_path: Path | None, image_paths: list[Path], input_space: Literal["canonical", "raw"], model_space: Literal["canonical", "raw"], model_type: Literal["rf-detr", "yolo"], out_dir: Path = Path("./results"), component_type: str = "resistor", device: str | None = None, **kwargs):
-    """Run one standalone model over the images. ``device`` (e.g. "cpu") overrides the framework's own device choice.
+def confidence_kwargs(model_type: str, conf: float | None) -> dict:
+    """The predict argument that sets the confidence threshold: YOLO calls it conf, RF-DETR threshold."""
+    if conf is None:
+        return {}
+    match model_type:
+        case "yolo":
+            return {"conf": conf}
+        case "rf-detr":
+            return {"threshold": conf}
+    return {}
+
+def load_model(model_type: str, model_path: Path, config: "ComponentConfig", device: str | None = None, kwargs: dict | None = None):
+    """Build a model once. Returns (model, predict_kwargs) where predict_kwargs are the arguments for every predict call.
 
     RF-DETR takes its device when it is constructed, YOLO takes it as a ``predict`` argument, so it is applied to each
     in its own way. Without ``device``, RF-DETR uses the component type's ``default_rfdetr_device`` and YOLO is left alone.
     """
-
-    config = COMPONENT_CONFIGS.get(component_type)
-    if config is None:
-        raise SystemExit(f"Unknown component type '{component_type}'. Expected one of {sorted(COMPONENT_CONFIGS)}")
-
-    model_path = resolve_model_path(component_type, model_path)
-    
-    if model_space == "raw" and input_space == "canonical":
-        print(f"Warning: unable to map 'canonical' input images to the requested 'raw' space for inference")
-
     # kwargs are the predict arguments (conf / threshold). YOLO's device is one of them, RF-DETR's is not
-    predict_kwargs = dict(kwargs)
+    predict_kwargs = dict(kwargs or {})
 
     match model_type:
         case "rf-detr":
@@ -169,6 +179,44 @@ def run(model_path: Path | None, image_paths: list[Path], input_space: Literal["
                 predict_kwargs["device"] = device
         case _:
             raise SystemExit(f"Unknown model type '{model_type}'. Pass yolo or rf-detr explicitly to --model-type")
+    return model, predict_kwargs
+
+def predict_keypoints(model, model_type: str, image: np.ndarray, predict_kwargs: dict) -> sv.KeyPoints:
+    match model_type:
+        case "rf-detr":
+            return model.predict(image, **predict_kwargs)
+        case "yolo":
+            return predict_yolo(model, image, **predict_kwargs)
+        case _:
+            raise ValueError("model_type must be one of 'rf-detr', 'yolo'")
+
+def convert_keypoints(config: "ComponentConfig", keypoints: sv.KeyPoints):
+    """Canonical space keypoints of a standalone model -> Breadboard-Classifier components, as its config says."""
+    return keypoints_to_components(
+        config.class_names,
+        keypoints,
+        pin_keypoint_masks=config.pin_keypoint_masks,
+        pin_names=config.pin_names,
+        component_attrs=config.component_attrs,
+    )
+
+def run(model_path: Path | None, image_paths: list[Path], input_space: Literal["canonical", "raw"], model_space: Literal["canonical", "raw"], model_type: Literal["rf-detr", "yolo"], out_dir: Path = Path("./results"), component_type: str = "resistor", device: str | None = None, **kwargs):
+    """Run one standalone model over the images. ``device`` (e.g. "cpu") overrides the framework's own device choice.
+
+    See ``load_model`` for how the device is applied to each framework. To run several models on the same images and
+    get one circuit, see ``run_circuit``.
+    """
+
+    config = COMPONENT_CONFIGS.get(component_type)
+    if config is None:
+        raise SystemExit(f"Unknown component type '{component_type}'. Expected one of {sorted(COMPONENT_CONFIGS)}")
+
+    model_path = resolve_model_path(component_type, model_path)
+
+    if model_space == "raw" and input_space == "canonical":
+        print(f"Warning: unable to map 'canonical' input images to the requested 'raw' space for inference")
+
+    model, predict_kwargs = load_model(model_type, model_path, config, device, kwargs)
 
     json_dir = out_dir / config.output_subdir / model_path.stem / "vision-json"
     img_dir = out_dir / config.output_subdir / model_path.stem / "annotated"
@@ -179,13 +227,7 @@ def run(model_path: Path | None, image_paths: list[Path], input_space: Literal["
     should_rectify = input_space != "canonical" and model_space == "canonical"
 
     for image, path in load_images(image_paths, should_rectify):
-        match model_type:
-            case "rf-detr":
-                keypoints = model.predict(image, **predict_kwargs)
-            case "yolo":
-                keypoints = predict_yolo(model, image, **predict_kwargs)
-            case _:
-                raise ValueError("model_type must be one of 'rf-detr', 'yolo'")
+        keypoints = predict_keypoints(model, model_type, image, predict_kwargs)
         
         if model_space != "canonical" and input_space != "canonical":
             rect = rectify(image)
@@ -198,13 +240,7 @@ def run(model_path: Path | None, image_paths: list[Path], input_space: Literal["
             canonical_keypoints = keypoints
             canonical_image = image
 
-        components = keypoints_to_components(
-            config.class_names,
-            canonical_keypoints,
-            pin_keypoint_masks=config.pin_keypoint_masks,
-            pin_names=config.pin_names,
-            component_attrs=config.component_attrs,
-        )
+        components = convert_keypoints(config, canonical_keypoints)
 
         h, w = canonical_image.shape[:2]
 
@@ -232,22 +268,158 @@ def run(model_path: Path | None, image_paths: list[Path], input_space: Literal["
         for c in components:
             print("-", c.type, [p.hole for p in c.pins.values()])
 
+@dataclass
+class CircuitResult:
+    image: Path
+    netlist: Netlist
+    report: CircuitReport
+    json_path: Path
+    report_path: Path
+    annotated_path: Path
+
+def run_circuit(manifest: CircuitManifest, image_paths: list[Path], input_space: Literal["canonical", "raw"] = "raw", out_dir: Path = Path("./results"), lab: Netlist | None = None, lab_name: str | None = None) -> list[CircuitResult]:
+    """Run every model in the manifest on each image and combine everything into one circuit per image.
+
+    Each model is loaded once, and a raw image is rectified once however many models use it. Models that expect raw
+    images get the raw photo and have their keypoints remapped to canonical space; models that expect canonical images
+    get the rectified one. Every model's output is converted with its own component config, so each standalone model can
+    use class id 0 without clashing with the others, and the components, plus the manually configured MCU, are merged
+    into one ``Netlist``.
+
+    Written to ``<out_dir>/circuit/<manifest name>/``: ``vision-json/<image>.json`` (the netlist, in the plain
+    Breadboard-Classifier schema), ``annotated/<image>.png`` and ``report/<image>.json`` (conflicts and checker findings,
+    kept out of the netlist). Conflicting detections are reported, never removed.
+
+    Images that cannot be rectified are skipped. Returns one result per circuit written.
+    """
+    unknown = sorted({s.component_type for s in manifest.models} - set(COMPONENT_CONFIGS))
+    if unknown:
+        raise CircuitError(f"unknown component type(s) {unknown}; expected from {sorted(COMPONENT_CONFIGS)}")
+    raw_models = [s.component_type for s in manifest.models if s.model_space == "raw"]
+    if input_space == "canonical" and raw_models:
+        raise CircuitError(f"the {', '.join(raw_models)} model(s) expect raw images, but the input images are canonical, "
+                           f"and canonical images cannot be mapped back to raw space")
+
+    loaded = []
+    for spec in manifest.models:
+        config = COMPONENT_CONFIGS[spec.component_type]
+        model, predict_kwargs = load_model(spec.framework, spec.checkpoint, config, spec.device, confidence_kwargs(spec.framework, spec.confidence))
+        loaded.append((spec, config, model, predict_kwargs))
+
+    root = out_dir / "circuit" / manifest.name
+    json_dir, img_dir, report_dir = root / "vision-json", root / "annotated", root / "report"
+    for directory in (json_dir, img_dir, report_dir):
+        directory.mkdir(parents=True, exist_ok=True)
+
+    results = []
+
+    for image, path in load_images(image_paths, False):
+        if input_space == "raw":
+            rect = rectify(image)  # once per image, shared by every model
+            if rect is None or not rect.ok:
+                print(f"Warning: image {path.stem} failed to rectify. Continuing...")
+                continue
+            canonical_image = rect.canonical
+        else:
+            rect, canonical_image = None, image
+
+        groups, canonical_keypoints = [], []
+        for spec, config, model, predict_kwargs in loaded:
+            if spec.model_space == "raw":
+                keypoints = remap_keypoints(predict_keypoints(model, spec.framework, image, predict_kwargs), rect.photo_to_canonical)
+            else:
+                keypoints = predict_keypoints(model, spec.framework, canonical_image, predict_kwargs)
+            canonical_keypoints.append(keypoints)
+            groups.append(convert_keypoints(config, keypoints))
+
+        components = merge_components(build_mcu(manifest.mcu) if manifest.mcu else None, groups)
+        conflicts = find_conflicts(components)
+        netlist = Netlist(components=components, name=f"{path.stem} circuit")
+
+        json_path = json_dir / f"{path.stem}.json"
+        json_path.write_text(netlist.to_json())
+
+        report = validate_circuit(netlist, lab, conflicts, image=str(path), lab_name=lab_name, netlist_file=str(json_path))
+        report_path = report_dir / f"{path.stem}.json"
+        report_path.write_text(json.dumps(report.to_json(), indent=2))
+
+        h, w = canonical_image.shape[:2]
+        annotated = canonical_image
+        for keypoints in canonical_keypoints:
+            annotated = draw_keypoints(annotated, keypoints)
+        # draw_components joins all of a component's pins with one line, which would run through every MCU pin
+        components_img = draw_components([c for c in components if c.type != "mcu"], res=np.array([w, h]))
+        annotated_path = img_dir / f"{path.stem}.png"
+        Image.fromarray(np.vstack([annotated, components_img])).save(annotated_path)
+
+        print(f"Circuit for {path}: {len(components)} components")
+        for line in report.lines():
+            print(line)
+
+        results.append(CircuitResult(path, netlist, report, json_path, report_path, annotated_path))
+
+    return results
+
+class _RememberExplicit(argparse.Action):
+    """Stores the value as usual and notes that it was typed, to tell it from the default (used to reject options that
+    mean nothing in --circuit mode)."""
+    def __call__(self, parser, namespace, values, option_string=None):
+        setattr(namespace, self.dest, values)
+        namespace.explicit = getattr(namespace, "explicit", frozenset()) | {self.dest}
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Detect resistors, LEDs or jumper wires in an image using a pose model", formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument("inputs", nargs="+", help="image files or directories")
     parser.add_argument("-o", "--output", type=Path, default=Path("results"), help="path to the top level output directory")
     parser.add_argument("--model", type=Path, default=None, help=f"path to the rf-detr or yolo model checkpoint to use. Defaults to {DEFAULT_RESISTOR_MODEL} for resistors, and is required for --component-type led and wire")
-    parser.add_argument("--model-space", choices=["canonical", "raw"], default="canonical", help="what space is assumed by the model (rectified or not)")
+    parser.add_argument("--model-space", choices=["canonical", "raw"], default="canonical", action=_RememberExplicit, help="what space is assumed by the model (rectified or not)")
     parser.add_argument("--input-space", choices=["canonical", "raw"], default="raw", help="what space the input images are in (rectified or not)")
     parser.add_argument("--model-type", choices=["yolo", "rf-detr"], help="autodetected from file extension if left empty")
     parser.add_argument("--conf", type=float, help="uses the default confidence from the checkpoint if left empty")
-    parser.add_argument("--component-type", choices=sorted(COMPONENT_CONFIGS), default="resistor", help="what component the model's class 0 detects (independent of --model-type)")
+    parser.add_argument("--component-type", choices=sorted(COMPONENT_CONFIGS), default="resistor", action=_RememberExplicit, help="what component the model's class 0 detects (independent of --model-type)")
     parser.add_argument("--device", help="device to run the model on, e.g. cpu, cuda, cuda:0 or mps. Leave empty to let the framework choose (RF-DETR LED models default to cpu)")
+    parser.add_argument("--circuit", type=Path, metavar="MANIFEST", help="run every model in this circuit manifest (json) on the images and write one combined circuit per image. The per-model options above (--model, --model-type, --model-space, --conf, --component-type, --device) are set in the manifest instead")
+    parser.add_argument("--lab", type=Path, help="with --circuit, a lab json (the intended circuit) to check each circuit against. Exits with status 1 if any circuit does not pass")
 
     return parser
 
+def main_circuit(args, parser: argparse.ArgumentParser):
+    explicit = getattr(args, "explicit", frozenset())
+    clashing = [flag for flag, given in (
+        ("--model", args.model is not None),
+        ("--model-type", args.model_type is not None),
+        ("--conf", args.conf is not None),
+        ("--device", args.device is not None),
+        ("--component-type", "component_type" in explicit),
+        ("--model-space", "model_space" in explicit),
+    ) if given]
+    if clashing:
+        parser.error(f"{', '.join(clashing)} cannot be used with --circuit: set them per model in the manifest")
+
+    try:
+        manifest = load_manifest(args.circuit, COMPONENT_CONFIGS)
+        lab = load_lab(args.lab) if args.lab is not None else None
+        missing = [str(s.checkpoint) for s in manifest.models if not s.checkpoint.exists()]
+        if missing:
+            raise CircuitError(f"Checkpoint path(s) not found: {', '.join(missing)}")
+        results = run_circuit(manifest, get_image_files(args.inputs), args.input_space, args.output, lab, args.lab.name if args.lab else None)
+    except CircuitError as e:
+        raise SystemExit(str(e))
+
+    if lab is not None:
+        if not results:
+            raise SystemExit("No circuit was produced (no image could be rectified), so nothing was validated against the lab")
+        if not all(r.report.ok for r in results):
+            raise SystemExit(1)
+
 def main():
-    args = build_parser().parse_args()
+    parser = build_parser()
+    args = parser.parse_args()
+
+    if args.circuit is not None:
+        return main_circuit(args, parser)
+    if args.lab is not None:
+        parser.error("--lab only applies together with --circuit")
 
     model_path = resolve_model_path(args.component_type, args.model)
 
@@ -261,14 +433,7 @@ def main():
     if not model_path.exists():
         raise SystemExit(f"Checkpoint path not found: {model_path}")
 
-    extra_args = {}
-
-    if args.conf is not None:
-        match model_type:
-            case "yolo":
-                extra_args = {"conf": args.conf}
-            case "rf-detr":
-                extra_args = {"threshold": args.conf}
+    extra_args = confidence_kwargs(model_type, args.conf)
 
     run(model_path, image_paths, args.input_space, args.model_space, model_type=model_type, out_dir=args.output, component_type=args.component_type, device=args.device, **extra_args)
 

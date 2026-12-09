@@ -30,7 +30,9 @@ The json files can be loaded by `breadboard.netlist.Netlist.from_json`
 ## Options
 
 ```
-usage: inference.py [-h] [-o OUTPUT] [--model MODEL] [--model-space {canonical,raw}] [--input-space {canonical,raw}] [--model-type {yolo,rf-detr}] [--conf CONF] [--component-type {led,resistor,wire}] [--device DEVICE] inputs [inputs ...]
+usage: inference.py [-h] [-o OUTPUT] [--model MODEL] [--model-space {canonical,raw}] [--input-space {canonical,raw}] [--model-type {yolo,rf-detr}] [--conf CONF] [--component-type {led,resistor,wire}] [--device DEVICE] [--circuit MANIFEST]
+                    [--lab LAB]
+                    inputs [inputs ...]
 
 Detect resistors, LEDs or jumper wires in an image using a pose model
 
@@ -51,6 +53,9 @@ options:
   --component-type {led,resistor,wire}
                         what component the model's class 0 detects (independent of --model-type) (default: resistor)
   --device DEVICE       device to run the model on, e.g. cpu, cuda, cuda:0 or mps. Leave empty to let the framework choose (RF-DETR LED models default to cpu) (default: None)
+  --circuit MANIFEST    run every model in this circuit manifest (json) on the images and write one combined circuit per image. The per-model options above (--model, --model-type, --model-space, --conf, --component-type, --device) are set in the
+                        manifest instead (default: None)
+  --lab LAB             with --circuit, a lab json (the intended circuit) to check each circuit against. Exits with status 1 if any circuit does not pass (default: None)
 ```
 
 ### Hole names
@@ -92,11 +97,110 @@ uv run inference.py examples --component-type wire --model=path/to/wire-model.pt
 - **Endpoints** are snapped to the nearest hole like the other components, and can be board holes or power rail holes, for example `i27` and `p2-:21`. Hole names follow the convention above.
 - **The checkpoint must be given explicitly**, and outputs are written to `<output>/wire/<checkpoint name>/`, for the same reasons as for LEDs. Resistor, LED and wire outputs for the same checkpoint file name no longer overwrite each other.
 - **Predictions are validated** in the same way: the model must predict class id 0 and exactly two keypoints.
-- **Running the checker.** The json can be checked with Breadboard-Classifier, for example `python -m breadboard check <json>`; a wire with both ends in one strip or on one rail is reported as a shorted component. The checks that involve power (a wire joining power to ground, an LED without a resistor) and the comparison with a lab need the Metro Mini (`mcu`) in the circuit, because it supplies power and ground and anchors the match; without one they find nothing, and a circuit can wrongly match a lab. This tool does not detect the Metro Mini. The resistor, LED and wire models each write their own json when run separately; they are not combined into one circuit yet.
+- **Running the checker.** The json can be checked with Breadboard-Classifier, for example `python -m breadboard check <json>`; a wire with both ends in one strip or on one rail is reported as a shorted component. The checks that involve power (a wire joining power to ground, an LED without a resistor) and the comparison with a lab need the Metro Mini (`mcu`) in the circuit, because it supplies power and ground and anchors the match; without one they find nothing, and a circuit can wrongly match a lab. A single model's json has no Metro Mini, so it is only useful for the shorted-component rule; see [Combined circuit](#combined-circuit) for a complete circuit. Run on its own, each of the resistor, LED and wire models writes its own json; `--circuit` combines them into one.
 
 ### Device
 
 `--device cpu` (or `cuda`, `cuda:0`, `mps`, ...) runs the model on that device for any component type and either framework. The two frameworks take the device in different places: RF-DETR when the model is built (a model config field), and YOLO as an argument to each prediction. Without `--device`, nothing changes from before: RF-DETR LED models are built on the CPU (the Mac compatibility fix), and every other model is left to its framework's own choice of device.
+
+### Combined circuit
+
+`--circuit` runs several component models on the same breadboard images and writes **one netlist json per image** containing the resistors, LEDs, jumper wires and the Metro Mini (`mcu`), in the plain Breadboard-Classifier schema. It is configured by a json manifest, so each model keeps its own framework, coordinate space, confidence and device, and nothing about the single-model commands changes.
+
+```bash
+uv run inference.py examples/_MG_8272.JPG --circuit examples/circuit_manifest.json --lab examples/circuit_lab.json -o results
+```
+
+The per-model options (`--model`, `--model-type`, `--model-space`, `--conf`, `--component-type`, `--device`) cannot be combined with `--circuit`: they are set per model in the manifest. `-o` and `--input-space` still apply. `--lab` is optional.
+
+#### Manifest
+
+[`examples/circuit_manifest.json`](examples/circuit_manifest.json) is an example. **Its LED and wire checkpoint paths and its MCU holes are placeholders** to replace with your own.
+
+```json
+{
+  "description": "optional free text",
+  "models": [
+    {"component_type": "resistor", "checkpoint": "checkpoints/rf-detr-704-square-norm-synth10kv0-rp170.pth",
+     "framework": "rf-detr", "model_space": "canonical", "confidence": 0.5},
+    {"component_type": "led", "checkpoint": "checkpoints/led-model.pth",
+     "framework": "rf-detr", "model_space": "canonical", "device": "cpu"}
+  ],
+  "mcu": {"hole_labels": "physical", "pins": {"D2": "f10", "GND": "f30"}}
+}
+```
+
+| key (in each entry of `models`) | required | meaning |
+|---|---|---|
+| `component_type` | yes | `resistor`, `led` or `wire`: what that model's class 0 detects. One model per component type |
+| `checkpoint` | yes | path to the checkpoint, relative to where you run the command. It is not checked until the run starts, and must exist then |
+| `framework` | yes | `rf-detr` or `yolo` (not guessed from the file name, unlike `--model-type`) |
+| `model_space` | yes | `canonical` if the model was trained on rectified images, `raw` if on photos as taken (the same as `--model-space`) |
+| `confidence` | no | 0 to 1; `threshold` for RF-DETR and `conf` for YOLO. Without it the checkpoint's own default is used |
+| `device` | no | for example `cpu`; applied as described under [Device](#device). Without it an RF-DETR LED model is still built on the CPU |
+
+Every standalone model emits class id 0, and each model's output is converted with its own component type, so models do not clash over class ids. The manifest is validated before anything is loaded: a mistake in any field (unknown keys such as a misspelt `confidance`, a wrong value, a missing key, a duplicate component type, a bad MCU pin or hole) is reported with its location, and all the problems found are listed together.
+
+#### The MCU is configured by hand
+
+The Metro Mini is the circuit's power supply and the anchor that Breadboard-Classifier matches a circuit to a lab with, so a complete circuit needs it. **It is not detected**: you say which holes its pins sit in, with the `mcu` section, using the pin names of the Breadboard-Classifier `mcu` schema (`D0`..`D13`, `A0`..`A5`, `5V`, `3V`, `GND`, `VIN`, `RST`, `RAW`). Give only the pins the circuit uses, and normally `GND` (the report notes it if there is none). The pin names and the holes are validated with the installed Breadboard-Classifier, and two pins cannot share a hole. The MCU is added to the netlist as the `MCU` component with `"origin": "factory"`, and is the same for every image in the run.
+
+`hole_labels` is required, so you always say which naming the holes are written in: `physical` (the labels this tool produces, see [Hole names](#hole-names)) or `breadboard-classifier` (that package's template labels, such as the holes in its `examples/`). The second is converted to the first by position before use. Both name the same holes, so a label that is valid in one is valid in the other, but means a different hole (`e12` in `breadboard-classifier` labels is `f52` in `physical` ones). Declaring the wrong one puts the MCU in the wrong place and nothing can detect it, so check it against a photo.
+
+**The hole-label convention is unresolved.** Detected components use the physical labels (Daniel's `physical_holes.py`), and the MCU is converted to them, so within one circuit everything agrees. But the physical labels do not agree with Breadboard-Classifier's own board geometry, and it has not been checked which convention matches the labels printed on the board. If that is settled differently later, the hole names in the output, and the `hole_labels` you wrote in the manifest, will need revisiting. See [Hole names](#hole-names).
+
+#### What is written
+
+For each image that rectifies, in `<output>/circuit/<manifest file name>/`, which is separate from the single-model outputs:
+
+| file | content |
+|---|---|
+| `vision-json/<image>.json` | the combined netlist, named `<image> circuit`. Only the Breadboard-Classifier schema: it loads with `Netlist.from_json` and can be given to `python -m breadboard check` |
+| `report/<image>.json` | what checking found, kept out of the netlist: `ok`, `validated`, `problems`, `notes`, checker `findings`, and `conflicts` |
+| `annotated/<image>.png` | the rectified board with every model's detections, above a drawing of the snapped components. The MCU is not drawn |
+
+A raw image is rectified once however many models use it. Models that expect `raw` images get the photo and have their keypoints mapped to canonical space; `canonical` models get the rectified image. Each model is loaded once for the whole run. Images that cannot be rectified are skipped with a warning. With `--input-space canonical` the images are used as they are and every model must be `canonical`.
+
+#### Checking the circuit
+
+Every circuit is checked with the real Breadboard-Classifier checker and the result is printed and written to the report. With `--lab`, it is also compared with that lab, and the command **exits with status 1 if any circuit is not `ok`**. A circuit is `ok` only if it was validated, has no findings and has no conflicts.
+
+- **A missing MCU is never a pass.** Without an `mcu` section the circuit is reported `NOT VALIDATED` and is never compared with the lab, because the checker would otherwise accept it: a circuit with no MCU can match a lab of the same shape, because nothing anchors the comparison (a test checks this against the installed Breadboard-Classifier). The general rules still run, since what they find is real. A lab with no MCU is refused the same way.
+- **Conflicts are reported, not resolved.** A hole holds one lead, so two components using one hole cannot both be right, for example a resistor and a wire between the same two holes, or a wire in a hole an MCU pin uses. These are listed under `conflicts` as `identical_endpoints` or `shared_hole`, noting whether they come from different models. Nothing is removed or changed: every detection stays in the netlist, and it is left to a person (or later work) to decide which is right. A circuit with conflicts is not `ok`.
+- A lab is a netlist written with no places, as in [`examples/circuit_lab.json`](examples/circuit_lab.json) (legs on named nets such as `{"net": "D2"}`).
+
+Example console output for the example above (simulated predictions, see below):
+
+```
+OK: 1 led, 1 mcu, 1 resistor, 2 wire
+  matches the lab
+```
+and with a wire detected on the resistor's holes:
+```
+PROBLEMS FOUND: 1 led, 1 mcu, 1 resistor, 3 wire
+  conflict: resistor-a18-b12 (resistor) and wire-a18-b12 (wire) occupy identical endpoints (a18, b12); detections from different models
+  finding (extra_component): There is an extra wire on the board that the lab does not use. Take it off the board.
+```
+
+#### Reproducing it without checkpoints
+
+The tests run the whole pipeline on the example manifest and lab with simulated predictions and mocked models, with no checkpoints, downloads or photos:
+
+```bash
+uv run --offline python -m unittest tests.test_circuit -v
+```
+
+These tests mock the YOLO and RF-DETR models, photo loading and rectification, so they show the manifest, merging, remapping, conflicts and checking work, not how a real checkpoint behaves. The first run on real checkpoints is the one to watch.
+
+#### Adding Daniel's wire checkpoint
+
+A manifest does not need every model: with only the resistor and LED models the circuit simply has no wires, and will not match a lab that needs them. When the wire checkpoint is ready:
+
+1. Put it in `checkpoints/`.
+2. Add an entry to `models` with `"component_type": "wire"`, its `checkpoint`, `framework` (`rf-detr` for `.pth`, `yolo` for `.pt`) and `model_space`, and `device` if it needs one. Confirm with Daniel that it predicts class id 0 and exactly two keypoints, and which space it was trained in.
+3. Run the command above on a photo whose circuit you know, and compare the `report` and the annotated image with the board.
+
+No code changes are needed for it. The same applies to a retrained resistor or LED model: edit its entry.
 
 ## API Example
 
@@ -196,5 +300,13 @@ Because resistors are symmetric the choice of which keypoint is kp0 is arbitrary
 2. Very basic deduplication that removes detections that share all pinholes only
 
 3. Largely assumes classes will be resistors or resistor-like
+
+4. Combined circuits (`--circuit`) have limits beyond the single-model ones:
+
+    - The Metro Mini is not detected, only configured by hand, and the same holes are used for every image. A wrong or missing MCU section means the circuit cannot be validated or is validated against the wrong anchor
+    - Each component type has one model, and conflicting detections (two components in one hole) are only reported, never resolved, so a noisy model makes a circuit that is never `ok`
+    - Only resistors, LEDs and jumper wires. Sensors, buttons and a coin cell are not supported
+    - LED polarity stays unknown, so the checker matches an LED either way round
+    - Nothing here has been run on real checkpoints or real photos yet, and the hole-label convention is unresolved (see [Hole names](#hole-names))
 
 
