@@ -1,0 +1,32 @@
+{
+  "description": "Example circuit manifest. The checkpoint paths (apart from the resistor one) and the MCU holes are placeholders: replace them with your own. See the 'Combined circuit' section of README.md.",
+  "models": [
+    {
+      "component_type": "resistor",
+      "checkpoint": "checkpoints/rf-detr-704-square-norm-synth10kv0-rp170.pth",
+      "framework": "rf-detr",
+      "model_space": "canonical",
+      "confidence": 0.5
+    },
+    {
+      "component_type": "led",
+      "checkpoint": "checkpoints/led-model.pth",
+      "framework": "rf-detr",
+      "model_space": "canonical",
+      "device": "cpu"
+    },
+    {
+      "component_type": "wire",
+      "checkpoint": "checkpoints/wire-model.pth",
+      "framework": "rf-detr",
+      "model_space": "canonical"
+    }
+  ],
+  "mcu": {
+    "hole_labels": "physical",
+    "pins": {
+      "D2": "f10",
+      "GND": "f30"
+    }
+  }
+}

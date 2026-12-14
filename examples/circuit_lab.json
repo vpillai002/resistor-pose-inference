@@ -1,0 +1,31 @@
+{
+  "board": "WB-102",
+  "name": "blink: D2 -> resistor -> LED -> GND",
+  "components": [
+    {
+      "id": "MCU",
+      "type": "mcu",
+      "pins": {
+        "D2": {"net": "D2"},
+        "GND": {"net": "GND"}
+      },
+      "origin": "factory"
+    },
+    {
+      "id": "C1",
+      "type": "resistor",
+      "pins": {
+        "1": {"net": "D2"},
+        "2": {"net": "mid"}
+      }
+    },
+    {
+      "id": "C2",
+      "type": "led",
+      "pins": {
+        "anode": {"net": "mid"},
+        "cathode": {"net": "GND"}
+      }
+    }
+  ]
+}
