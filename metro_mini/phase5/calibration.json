@@ -1,0 +1,77 @@
+{
+ "from": "breadboard hole grid in the development photos",
+ "photos": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  25,
+  26,
+  27,
+  28,
+  33,
+  34,
+  35,
+  36,
+  45,
+  46,
+  47,
+  48,
+  57,
+  58,
+  59,
+  60
+ ],
+ "model": "f, k1",
+ "image_size": [
+  3072,
+  4080
+ ],
+ "K": [
+  [
+   2994.678721234091,
+   0.0,
+   1535.5
+  ],
+  [
+   0.0,
+   2994.678721234091,
+   2039.5
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "distortion": [
+  -0.020916769903542853,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "rms_px": 2.54,
+ "focal_leaving_out_each_placement": [
+  2930.5,
+  3020.9,
+  2984.8,
+  3009.0,
+  3009.9,
+  2993.3
+ ],
+ "camera_distance_mm": [
+  147,
+  197
+ ],
+ "seated_height_mm": 5.4,
+ "height_by_criterion_mm": {
+  "match_fit": 5.55,
+  "grid_distance": 5.27
+ },
+ "height_note": "effective height of the Metro Mini's top surface above the breadboard face; 2.54 mm header spacer + 1.6 mm PCB = 4.1 mm if fully seated"
+}

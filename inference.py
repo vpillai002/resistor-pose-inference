@@ -15,16 +15,22 @@ Example Usage:
 
 from helpers import keypoints_to_components, draw_keypoints, resize_width, remap_keypoints, draw_components
 from circuit import (
-    CircuitError, CircuitManifest, CircuitReport, build_mcu, find_conflicts, load_lab, load_manifest, merge_components,
-    validate_circuit,
+    METRO_PROFILE, AutomaticMcuSpec, CircuitError, CircuitManifest, CircuitReport, McuSpec, build_mcu, find_conflicts,
+    load_lab, load_manifest, merge_components, validate_circuit,
 )
+from metro_integration import (
+    PROCESSING_ERRORS, McuObservation, adapt_observation, capture_reasons, diagnostic_json, draw_mcu,
+    lab_view, load_capture,
+)
+from metro_mini.phase6.hole_mapping import HoleMapper
 
 from breadboard.rectify import rectify, load_photo
 from breadboard.netlist import Netlist
 
 from typing import Literal
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from collections import Counter
 
 import json
 
@@ -109,11 +115,14 @@ def is_image(path):
         pass
     return False
 
-def get_image_files(paths):
+def get_image_files(paths, *, include_unreadable=False):
     results = []
+    known_extensions = Image.registered_extensions() if include_unreadable else ()
     for p in map(Path, paths):
         if p.is_dir():
-            results.extend(f for f in sorted(p.iterdir()) if is_image(f))
+            results.extend(f for f in sorted(p.iterdir()) if f.is_file() and (
+                f.suffix.lower() in known_extensions or is_image(f)
+            ))
         else:
             results.append(p)
     return results
@@ -283,25 +292,27 @@ def run_circuit(manifest: CircuitManifest, image_paths: list[Path], input_space:
     Each model is loaded once, and a raw image is rectified once however many models use it. Models that expect raw
     images get the raw photo and have their keypoints remapped to canonical space; models that expect canonical images
     get the rectified one. Every model's output is converted with its own component config, so each standalone model can
-    use class id 0 without clashing with the others, and the components, plus the manually configured MCU, are merged
+    use class id 0 without clashing with the others. The components and the per-image or manual MCU are merged
     into one ``Netlist``.
 
     Written to ``<out_dir>/circuit/<manifest name>/``: ``vision-json/<image>.json`` (the netlist, in the plain
     Breadboard-Classifier schema), ``annotated/<image>.png`` and ``report/<image>.json`` (conflicts and checker findings,
     kept out of the netlist). Conflicting detections are reported, never removed.
 
-    Images that cannot be rectified are skipped. Returns one result per circuit written.
+    Skipped images get reports and batch entries. Returns one result per circuit written.
     """
     unknown = sorted({s.component_type for s in manifest.models} - set(COMPONENT_CONFIGS))
     if unknown:
         raise CircuitError(f"unknown component type(s) {unknown}; expected from {sorted(COMPONENT_CONFIGS)}")
+    automatic = manifest.mcu if isinstance(manifest.mcu, AutomaticMcuSpec) else None
+    manual = manifest.mcu if isinstance(manifest.mcu, McuSpec) else None
     raw_models = [s.component_type for s in manifest.models if s.model_space == "raw"]
-    if input_space == "canonical" and raw_models:
+    if input_space == "canonical" and raw_models and not automatic:
         raise CircuitError(f"the {', '.join(raw_models)} model(s) expect raw images, but the input images are canonical, "
                            f"and canonical images cannot be mapped back to raw space")
 
     loaded = []
-    for spec in manifest.models:
+    for spec in (() if automatic and input_space != "raw" else manifest.models):
         config = COMPONENT_CONFIGS[spec.component_type]
         model, predict_kwargs = load_model(spec.framework, spec.checkpoint, config, spec.device, confidence_kwargs(spec.framework, spec.confidence))
         loaded.append((spec, config, model, predict_kwargs))
@@ -311,17 +322,84 @@ def run_circuit(manifest: CircuitManifest, image_paths: list[Path], input_space:
     for directory in (json_dir, img_dir, report_dir):
         directory.mkdir(parents=True, exist_ok=True)
 
-    results = []
+    results, batch = [], []
+    mapper, mapper_error = None, None
+    stems = Counter(path.stem for path in image_paths)
+    reserved = set(stems)
 
-    for image, path in load_images(image_paths, False):
-        if input_space == "raw":
-            rect = rectify(image)  # once per image, shared by every model
-            if rect is None or not rect.ok:
-                print(f"Warning: image {path.stem} failed to rectify. Continuing...")
-                continue
-            canonical_image = rect.canonical
+    for index, path in enumerate(image_paths, 1):
+        stem = path.stem
+        if stems[stem] > 1:
+            stem = f"{stem}-{index}"
+            while stem in reserved:
+                stem += "-"
+            reserved.add(stem)
+        report_path = report_dir / f"{stem}.json"
+        json_path = json_dir / f"{stem}.json"
+        annotated_path = img_dir / f"{stem}.png"
+        entry = {"image": str(path), "report": str(report_path)}
+        batch.append(entry)
+        if automatic:
+            observation = McuObservation("automatic", "rejected", automatic.calibration_profile,
+                                         automatic.ground_contact)
         else:
-            rect, canonical_image = None, image
+            observation = McuObservation("manual", "configured") if manual else McuObservation("none", "absent")
+
+        failure = None
+        try:
+            if automatic and input_space != "raw":
+                raise ValueError("automatic MCU localization requires original raw photographs")
+            if automatic:
+                if automatic.calibration_profile != METRO_PROFILE:
+                    raise ValueError(f"unsupported MCU calibration profile: {automatic.calibration_profile}")
+                image, observation.capture = load_capture(path)
+                reasons = capture_reasons(image, observation.capture)
+                if reasons:
+                    raise ValueError("; ".join(reasons))
+            else:
+                image = load_photo(path)
+            rect = rectify(image) if input_space == "raw" else None
+            if input_space == "raw" and (rect is None or not rect.ok):
+                if rect is not None:
+                    observation.geometry["rectification"] = {
+                        key: getattr(rect, key, None) for key in ("confidence", "oriented", "column_margin")
+                    }
+                raise ValueError("breadboard rectification failed or numbering direction is uncertain")
+        except PROCESSING_ERRORS as exc:
+            failure = str(exc)
+
+        if failure is not None:
+            # A rerun with a rejected input must not leave an old circuit for that input.
+            json_path.unlink(missing_ok=True)
+            annotated_path.unlink(missing_ok=True)
+            observation.status = "skipped" if not automatic else "rejected"
+            observation.reasons.append(failure)
+            report = CircuitReport(str(path), {}, False, lab_name, False, False, problems=[failure])
+            report_path.write_text(json.dumps({**report.to_json(), "mcu": diagnostic_json(asdict(observation))}, indent=2))
+            entry.update(status="skipped", ok=False, mcu_status=observation.status)
+            print(f"Skipped {path}: {failure}")
+            continue
+
+        canonical_image = rect.canonical if rect is not None else image
+        mcu = build_mcu(manual) if manual is not None else None
+        if manual is not None:
+            observation.electrical_pins = manual.pins.copy()
+        if automatic:
+            if mapper is None and mapper_error is None:
+                try:
+                    mapper = HoleMapper()
+                except (*PROCESSING_ERRORS, IndexError) as exc:
+                    mapper_error = f"could not initialize Metro Mini mapper: {exc}"
+            if mapper_error is not None:
+                observation.reasons.append(mapper_error)
+            else:
+                try:
+                    mcu = adapt_observation(mapper.map_photo(image, rect.photo_to_canonical), observation)
+                except (*PROCESSING_ERRORS, IndexError, TypeError) as exc:
+                    observation.reasons.append(f"Metro Mini localization failed: {exc}")
+            observation.geometry["rectification"] = {
+                key: getattr(rect, key, None) for key in ("confidence", "oriented", "column_margin", "photo_to_canonical")
+            }
 
         groups, canonical_keypoints = [], []
         for spec, config, model, predict_kwargs in loaded:
@@ -332,24 +410,30 @@ def run_circuit(manifest: CircuitManifest, image_paths: list[Path], input_space:
             canonical_keypoints.append(keypoints)
             groups.append(convert_keypoints(config, keypoints))
 
-        components = merge_components(build_mcu(manifest.mcu) if manifest.mcu else None, groups)
+        components = merge_components(mcu, groups)
         conflicts = find_conflicts(components)
         netlist = Netlist(components=components, name=f"{path.stem} circuit")
 
-        json_path = json_dir / f"{path.stem}.json"
+        # What is saved is what is validated: the automatic MCU is reduced to the pins that matter (see lab_view)
+        if automatic:
+            netlist, blocks, extra_conflicts = lab_view(netlist, lab, observation)
+        else:
+            blocks, extra_conflicts = [], []
         json_path.write_text(netlist.to_json())
 
-        report = validate_circuit(netlist, lab, conflicts, image=str(path), lab_name=lab_name, netlist_file=str(json_path))
-        report_path = report_dir / f"{path.stem}.json"
-        report_path.write_text(json.dumps(report.to_json(), indent=2))
+        report = validate_circuit(netlist, lab, conflicts + extra_conflicts, image=str(path), lab_name=lab_name,
+                                  netlist_file=str(json_path), validation_blocks=blocks)
+        report_path.write_text(json.dumps({**report.to_json(), "mcu": diagnostic_json(asdict(observation))}, indent=2,
+                                          allow_nan=False))
+        entry.update(status="written", ok=report.ok, mcu_status=observation.status, netlist=str(json_path))
 
         h, w = canonical_image.shape[:2]
         annotated = canonical_image
         for keypoints in canonical_keypoints:
             annotated = draw_keypoints(annotated, keypoints)
+        annotated = draw_mcu(annotated, observation, rect.photo_to_canonical if rect is not None else None)
         # draw_components joins all of a component's pins with one line, which would run through every MCU pin
         components_img = draw_components([c for c in components if c.type != "mcu"], res=np.array([w, h]))
-        annotated_path = img_dir / f"{path.stem}.png"
         Image.fromarray(np.vstack([annotated, components_img])).save(annotated_path)
 
         print(f"Circuit for {path}: {len(components)} components")
@@ -358,6 +442,8 @@ def run_circuit(manifest: CircuitManifest, image_paths: list[Path], input_space:
 
         results.append(CircuitResult(path, netlist, report, json_path, report_path, annotated_path))
 
+    if automatic or len(results) < len(image_paths):
+        (root / "batch.json").write_text(json.dumps(batch, indent=2))
     return results
 
 class _RememberExplicit(argparse.Action):
@@ -399,17 +485,22 @@ def main_circuit(args, parser: argparse.ArgumentParser):
     try:
         manifest = load_manifest(args.circuit, COMPONENT_CONFIGS)
         lab = load_lab(args.lab) if args.lab is not None else None
-        missing = [str(s.checkpoint) for s in manifest.models if not s.checkpoint.exists()]
-        if missing:
-            raise CircuitError(f"Checkpoint path(s) not found: {', '.join(missing)}")
-        results = run_circuit(manifest, get_image_files(args.inputs), args.input_space, args.output, lab, args.lab.name if args.lab else None)
+        if not (isinstance(manifest.mcu, AutomaticMcuSpec) and args.input_space == "canonical"):
+            missing = [str(s.checkpoint) for s in manifest.models if not s.checkpoint.exists()]
+            if missing:
+                raise CircuitError(f"Checkpoint path(s) not found: {', '.join(missing)}")
+        images = get_image_files(args.inputs, include_unreadable=True)
+        results = run_circuit(manifest, images, args.input_space, args.output, lab, args.lab.name if args.lab else None)
     except CircuitError as e:
         raise SystemExit(str(e))
 
     if lab is not None:
         if not results:
             raise SystemExit("No circuit was produced (no image could be rectified), so nothing was validated against the lab")
-        if not all(r.report.ok for r in results):
+        if len(results) < len(images) or not all(r.report.ok for r in results):
+            raise SystemExit(1)
+    elif isinstance(manifest.mcu, AutomaticMcuSpec):
+        if not results or len(results) < len(images) or not all(r.report.ok for r in results):
             raise SystemExit(1)
 
 def main():

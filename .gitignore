@@ -14,3 +14,7 @@ checkpoints/*
 !checkpoints/README.md
 
 results/
+
+# Local Metro Mini team photographs (redistribution permission pending)
+/metro_mini/phase4/reference/metro_mini_front.png
+/metro_mini/tests/sample.jpg

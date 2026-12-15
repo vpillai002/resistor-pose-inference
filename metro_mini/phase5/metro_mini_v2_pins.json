@@ -1,0 +1,520 @@
+{
+ "board": "Adafruit Metro Mini 328 V2 (product 2590)",
+ "source": {
+  "file": "https://github.com/adafruit/Adafruit-METRO-328-PCB/blob/master/Metro%20Mini%20328%20V2%20-%20STEMMA%20QT.brd",
+  "commit": "1d635d70533c446c925ec77240370cfee4fba7ad",
+  "sha256": "ca07cb15e82b465354b43ed4b78f29fe992ec81fdf850f2518d7823699516e2c"
+ },
+ "outline_mm": [
+  43.18,
+  17.78
+ ],
+ "pcb_thickness_mm_nominal": 1.6,
+ "pin_count": 28,
+ "pins_per_row": 14,
+ "pin_pitch_mm": 2.54,
+ "row_spacing_mm": 15.24,
+ "drill_mm": 1.0,
+ "cad_frame": "mm on the top surface; origin at the USB / power-row corner; x toward the STEMMA end; y toward the digital row",
+ "master": {
+  "image": "phase4/reference/metro_mini_front.png",
+  "registered_on": "4 mounting holes at the top surface",
+  "cad_mm_to_master_px": [
+   [
+    0.10333261274781724,
+    40.69792578389781,
+    112.59439471069322
+   ],
+   [
+    41.03524516994351,
+    -0.8738018516578526,
+    124.30336474230955
+   ],
+   [
+    0.00015131362123994318,
+    -0.0006451355509280314,
+    1.0
+   ]
+  ],
+  "check": {
+   "mark": "printed revision circle",
+   "predicted_px": [
+    478.2,
+    1568.5
+   ],
+   "measured_px": [
+    478.0,
+    1569.0
+   ],
+   "error_mm": 0.013
+  }
+ },
+ "mounting_holes_mm": [
+  [
+   1.905,
+   1.905
+  ],
+  [
+   1.905,
+   15.875
+  ],
+  [
+   41.275,
+   15.875
+  ],
+  [
+   41.021,
+   1.905
+  ]
+ ],
+ "pins": [
+  {
+   "id": "USB",
+   "printed_label": "USB",
+   "net": "VBUS",
+   "function": "5 V straight from the USB-C connector",
+   "row": "power/analog",
+   "position_from_usb": 1,
+   "cad_mm": [
+    5.08,
+    1.27
+   ],
+   "master_px": [
+    164.81,
+    331.67
+   ]
+  },
+  {
+   "id": "RST",
+   "printed_label": "Rst",
+   "net": "RESET",
+   "function": "reset, active low",
+   "row": "power/analog",
+   "position_from_usb": 2,
+   "cad_mm": [
+    7.62,
+    1.27
+   ],
+   "master_px": [
+    165.01,
+    435.74
+   ]
+  },
+  {
+   "id": "3V",
+   "printed_label": "3V",
+   "net": "3.3V",
+   "function": "3.3 V regulator output",
+   "row": "power/analog",
+   "position_from_usb": 3,
+   "cad_mm": [
+    10.16,
+    1.27
+   ],
+   "master_px": [
+    165.21,
+    539.72
+   ]
+  },
+  {
+   "id": "5V",
+   "printed_label": "5V",
+   "net": "+5V",
+   "function": "5 V output",
+   "row": "power/analog",
+   "position_from_usb": 4,
+   "cad_mm": [
+    12.7,
+    1.27
+   ],
+   "master_px": [
+    165.41,
+    643.63
+   ]
+  },
+  {
+   "id": "GND1",
+   "printed_label": "GND",
+   "net": "GND",
+   "function": "ground (one GND label covers two pins)",
+   "row": "power/analog",
+   "position_from_usb": 5,
+   "cad_mm": [
+    15.24,
+    1.27
+   ],
+   "master_px": [
+    165.61,
+    747.46
+   ]
+  },
+  {
+   "id": "GND2",
+   "printed_label": "GND",
+   "net": "GND",
+   "function": "ground (one GND label covers two pins)",
+   "row": "power/analog",
+   "position_from_usb": 6,
+   "cad_mm": [
+    17.78,
+    1.27
+   ],
+   "master_px": [
+    165.81,
+    851.21
+   ]
+  },
+  {
+   "id": "VIN",
+   "printed_label": "Vin",
+   "net": "VIN",
+   "function": "supply input",
+   "row": "power/analog",
+   "position_from_usb": 7,
+   "cad_mm": [
+    20.32,
+    1.27
+   ],
+   "master_px": [
+    166.01,
+    954.88
+   ]
+  },
+  {
+   "id": "AREF",
+   "printed_label": "Aref",
+   "net": "AREF",
+   "function": "analog reference",
+   "row": "power/analog",
+   "position_from_usb": 8,
+   "cad_mm": [
+    22.86,
+    1.27
+   ],
+   "master_px": [
+    166.2,
+    1058.47
+   ]
+  },
+  {
+   "id": "A0",
+   "printed_label": "A0",
+   "net": "AD0",
+   "function": "analog input 0",
+   "row": "power/analog",
+   "position_from_usb": 9,
+   "cad_mm": [
+    25.4,
+    1.27
+   ],
+   "master_px": [
+    166.4,
+    1161.98
+   ]
+  },
+  {
+   "id": "A1",
+   "printed_label": "A1",
+   "net": "AD1",
+   "function": "analog input 1",
+   "row": "power/analog",
+   "position_from_usb": 10,
+   "cad_mm": [
+    27.94,
+    1.27
+   ],
+   "master_px": [
+    166.6,
+    1265.41
+   ]
+  },
+  {
+   "id": "A2",
+   "printed_label": "A2",
+   "net": "AD2",
+   "function": "analog input 2",
+   "row": "power/analog",
+   "position_from_usb": 11,
+   "cad_mm": [
+    30.48,
+    1.27
+   ],
+   "master_px": [
+    166.8,
+    1368.76
+   ]
+  },
+  {
+   "id": "A3",
+   "printed_label": "A3",
+   "net": "AD3",
+   "function": "analog input 3",
+   "row": "power/analog",
+   "position_from_usb": 12,
+   "cad_mm": [
+    33.02,
+    1.27
+   ],
+   "master_px": [
+    167.0,
+    1472.03
+   ]
+  },
+  {
+   "id": "A4",
+   "printed_label": "A4",
+   "net": "AD4/SDA",
+   "function": "analog input 4, I2C SDA",
+   "row": "power/analog",
+   "position_from_usb": 13,
+   "cad_mm": [
+    35.56,
+    1.27
+   ],
+   "master_px": [
+    167.19,
+    1575.22
+   ]
+  },
+  {
+   "id": "A5",
+   "printed_label": "A5",
+   "net": "AD5/SCL",
+   "function": "analog input 5, I2C SCL",
+   "row": "power/analog",
+   "position_from_usb": 14,
+   "cad_mm": [
+    38.1,
+    1.27
+   ],
+   "master_px": [
+    167.39,
+    1678.34
+   ]
+  },
+  {
+   "id": "D13",
+   "printed_label": "13",
+   "net": "SCK",
+   "function": "digital 13, SPI SCK, red L LED",
+   "row": "digital",
+   "position_from_usb": 1,
+   "cad_mm": [
+    5.08,
+    16.51
+   ],
+   "master_px": [
+    792.88,
+    321.51
+   ]
+  },
+  {
+   "id": "D12",
+   "printed_label": "12",
+   "net": "MISO",
+   "function": "digital 12, SPI MISO",
+   "row": "digital",
+   "position_from_usb": 2,
+   "cad_mm": [
+    7.62,
+    16.51
+   ],
+   "master_px": [
+    792.84,
+    426.62
+   ]
+  },
+  {
+   "id": "D11",
+   "printed_label": "11",
+   "net": "MOSI",
+   "function": "digital 11, SPI MOSI, PWM",
+   "row": "digital",
+   "position_from_usb": 3,
+   "cad_mm": [
+    10.16,
+    16.51
+   ],
+   "master_px": [
+    792.79,
+    531.64
+   ]
+  },
+  {
+   "id": "D10",
+   "printed_label": "10",
+   "net": "SS",
+   "function": "digital 10, SPI SS, PWM",
+   "row": "digital",
+   "position_from_usb": 4,
+   "cad_mm": [
+    12.7,
+    16.51
+   ],
+   "master_px": [
+    792.75,
+    636.58
+   ]
+  },
+  {
+   "id": "D9",
+   "printed_label": "9",
+   "net": "IO9",
+   "function": "digital 9, PWM",
+   "row": "digital",
+   "position_from_usb": 5,
+   "cad_mm": [
+    15.24,
+    16.51
+   ],
+   "master_px": [
+    792.71,
+    741.44
+   ]
+  },
+  {
+   "id": "D8",
+   "printed_label": "8",
+   "net": "IO8",
+   "function": "digital 8",
+   "row": "digital",
+   "position_from_usb": 6,
+   "cad_mm": [
+    17.78,
+    16.51
+   ],
+   "master_px": [
+    792.66,
+    846.22
+   ]
+  },
+  {
+   "id": "D7",
+   "printed_label": "7",
+   "net": "IO7",
+   "function": "digital 7",
+   "row": "digital",
+   "position_from_usb": 7,
+   "cad_mm": [
+    20.32,
+    16.51
+   ],
+   "master_px": [
+    792.62,
+    950.92
+   ]
+  },
+  {
+   "id": "D6",
+   "printed_label": "6",
+   "net": "IO6",
+   "function": "digital 6, PWM",
+   "row": "digital",
+   "position_from_usb": 8,
+   "cad_mm": [
+    22.86,
+    16.51
+   ],
+   "master_px": [
+    792.58,
+    1055.53
+   ]
+  },
+  {
+   "id": "D5",
+   "printed_label": "5",
+   "net": "IO5",
+   "function": "digital 5, PWM",
+   "row": "digital",
+   "position_from_usb": 9,
+   "cad_mm": [
+    25.4,
+    16.51
+   ],
+   "master_px": [
+    792.54,
+    1160.07
+   ]
+  },
+  {
+   "id": "D4",
+   "printed_label": "4",
+   "net": "IO4",
+   "function": "digital 4",
+   "row": "digital",
+   "position_from_usb": 10,
+   "cad_mm": [
+    27.94,
+    16.51
+   ],
+   "master_px": [
+    792.49,
+    1264.52
+   ]
+  },
+  {
+   "id": "D3",
+   "printed_label": "3",
+   "net": "IO3",
+   "function": "digital 3, PWM",
+   "row": "digital",
+   "position_from_usb": 11,
+   "cad_mm": [
+    30.48,
+    16.51
+   ],
+   "master_px": [
+    792.45,
+    1368.9
+   ]
+  },
+  {
+   "id": "D2",
+   "printed_label": "2",
+   "net": "IO2",
+   "function": "digital 2",
+   "row": "digital",
+   "position_from_usb": 12,
+   "cad_mm": [
+    33.02,
+    16.51
+   ],
+   "master_px": [
+    792.41,
+    1473.19
+   ]
+  },
+  {
+   "id": "D1",
+   "printed_label": "1",
+   "net": "TXD",
+   "function": "digital 1, UART TX, shared with USB serial",
+   "row": "digital",
+   "position_from_usb": 13,
+   "cad_mm": [
+    35.56,
+    16.51
+   ],
+   "master_px": [
+    792.37,
+    1577.4
+   ]
+  },
+  {
+   "id": "D0",
+   "printed_label": "0",
+   "net": "IO0",
+   "function": "digital 0, UART RX, shared with USB serial",
+   "row": "digital",
+   "position_from_usb": 14,
+   "cad_mm": [
+    38.1,
+    16.51
+   ],
+   "master_px": [
+    792.33,
+    1681.54
+   ]
+  }
+ ]
+}

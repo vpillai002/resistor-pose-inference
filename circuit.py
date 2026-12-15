@@ -1,4 +1,4 @@
-"""Combined circuit support: a manifest of component models, a manually configured MCU, merging the detected
+"""Combined circuit support: a manifest of component models and MCU configuration, merging the detected
 components into one netlist, reporting conflicts between them, and validating the result with Breadboard-Classifier.
 
 Nothing here loads a model or touches an image: ``inference.run_circuit`` does that and uses this module for everything
@@ -28,6 +28,9 @@ MANIFEST_KEYS = ("description", "models", "mcu")
 MODEL_KEYS = ("component_type", "checkpoint", "framework", "model_space", "confidence", "device")
 MODEL_REQUIRED = ("component_type", "checkpoint", "framework", "model_space")
 MCU_KEYS = ("hole_labels", "pins")
+AUTO_MCU_KEYS = ("mode", "calibration_profile", "ground_contact")
+METRO_PROFILE = "metro-mini-v2-development-phone"
+GROUND_CONTACTS = ("GND1", "GND2")
 
 
 class CircuitError(ValueError):
@@ -55,10 +58,16 @@ class McuSpec:
 
 
 @dataclass(frozen=True)
+class AutomaticMcuSpec:
+    calibration_profile: str
+    ground_contact: str
+
+
+@dataclass(frozen=True)
 class CircuitManifest:
     name: str
     models: tuple[ModelSpec, ...]
-    mcu: McuSpec | None = None
+    mcu: McuSpec | AutomaticMcuSpec | None = None
     description: str = ""
 
 
@@ -84,7 +93,7 @@ def to_physical_label(hole: str, convention: str) -> str:
 
 
 def build_mcu(spec: McuSpec) -> Component:
-    """The Breadboard-Classifier ``mcu`` component for the manually configured pins."""
+    """The Breadboard-Classifier ``mcu`` component for pins in repository coordinates."""
     return Component(id=MCU_ID, type="mcu", origin="factory", pins={name: Pin(hole) for name, hole in spec.pins.items()})
 
 
@@ -133,12 +142,24 @@ def _parse_model(raw: Any, where: str, component_types: Sequence[str], errors: l
                      None if confidence is None else float(confidence), device)
 
 
-def _parse_mcu(raw: Any, errors: list[str]) -> McuSpec | None:
+def _parse_mcu(raw: Any, errors: list[str]) -> McuSpec | AutomaticMcuSpec | None:
     where = "mcu"
     if not isinstance(raw, dict):
         errors.append(f"{where}: must be an object with 'hole_labels' and 'pins', not {type(raw).__name__}")
         return None
     start = len(errors)
+    if "mode" in raw:
+        if not _choice(raw, "mode", ("automatic",), where, errors):
+            return None
+        _unknown_keys(raw, AUTO_MCU_KEYS, where, errors)
+        for key, choices in (("calibration_profile", (METRO_PROFILE,)), ("ground_contact", GROUND_CONTACTS)):
+            if key not in raw:
+                errors.append(f"{where}: missing required key '{key}'")
+            else:
+                _choice(raw, key, choices, where, errors)
+        if len(errors) == start:
+            return AutomaticMcuSpec(raw["calibration_profile"], raw["ground_contact"])
+        return None
     _unknown_keys(raw, MCU_KEYS, where, errors)
     if "hole_labels" not in raw:
         errors.append(f"{where}: missing required key 'hole_labels' (which hole names the pins use: {', '.join(HOLE_LABELS)})")
@@ -384,7 +405,8 @@ class CircuitReport:
 
 
 def validate_circuit(netlist: Netlist, lab: Netlist | None = None, conflicts: Sequence[Conflict] = (), *,
-                     image: str = "", lab_name: str | None = None, netlist_file: str | None = None) -> CircuitReport:
+                     image: str = "", lab_name: str | None = None, netlist_file: str | None = None,
+                     validation_blocks: Sequence[str] = ()) -> CircuitReport:
     """Check a combined circuit with the Breadboard-Classifier checker.
 
     Without an MCU the circuit is reported as NOT validated and is never compared with the lab: the checker's power rules
@@ -398,18 +420,19 @@ def validate_circuit(netlist: Netlist, lab: Netlist | None = None, conflicts: Se
         components=dict(Counter(c.type for c in netlist)),
         mcu_configured=has_mcu,
         lab=lab_name,
-        validated=has_mcu,
+        validated=has_mcu and not validation_blocks,
         lab_compared=False,
         conflicts=list(conflicts),
         netlist=netlist_file,
+        problems=list(validation_blocks),
     )
-    if not has_mcu:
+    if not has_mcu and not validation_blocks:
         report.problems.append("no MCU in this circuit, so it was not validated: the power rules and the comparison with a lab need "
                                "the MCU's pins (add an 'mcu' section to the manifest)")
-    elif "GND" not in netlist.mcu().pins:
+    elif has_mcu and "GND" not in netlist.mcu().pins:
         report.notes.append("the MCU has no GND pin, so the rules that need a ground connection cannot find one")
 
-    compare = lab is not None and has_mcu
+    compare = lab is not None and report.validated
     if lab is not None and lab.mcu() is None:
         report.problems.append("the lab has no MCU, so it cannot anchor a comparison and the circuit was not compared with it")
         report.validated = False
