@@ -63,7 +63,7 @@ options:
 Hole names in the json, the debug images and `keypoints_to_components` are not Breadboard-Classifier's own template labels. They come from `physical_holes()` in `physical_holes.py`, which relabels the base grid of holes without moving any coordinates: the row letter is reversed (`a`<->`j`, `b`<->`i`, `c`<->`h`, `d`<->`g`, `e`<->`f`) and the column becomes `64 - column`. For example the hole that Breadboard-Classifier's template calls `e12` is called `f52`, and `a1` is called `j63`. Power rail holes (`p1+:9`, `p2-:21`, ...) keep their original names. `helpers.py` imports `physical_holes` under the name `template_holes`, so anything that wants these names should use `helpers.hole_at` or `physical_holes`, not `breadboard.rectify.template_holes`, which is the other convention.
 
 - Strips map to strips under this relabelling, so which holes are electrically joined is the same in both conventions, and the checker's verdicts do not depend on the convention as long as one circuit uses only one of them. The tests check this.
-- It is not the convention Breadboard-Classifier's own board model uses. Its geometry (`breadboard.board.hole_position`) agrees with its template labels and not with these ones. Anything that uses that geometry or the photo overlay helpers (`Rectification.to_photo`, `photo_holes`) will put these hole names in the wrong place. Which convention matches the labels printed on the board has not been checked against a real photo.
+- It is not the convention Breadboard-Classifier's own board model uses. Its geometry (`breadboard.board.hole_position`) agrees with its template labels and not with these ones. Anything that uses that geometry or the photo overlay helpers (`Rectification.to_photo`, `photo_holes`) will put these hole names in the wrong place. The supplied mapper documentation reports that Breadboard-Classifier’s template labels matched the printed labels in the development photos. The team’s choice of user-facing labels remains open.
 - Do not change the row, column or rail mapping without agreeing it first. `tests/test_component_conversion.py` pins the current mapping, so a change shows up as failing tests.
 
 ### LEDs
@@ -141,29 +141,83 @@ The per-model options (`--model`, `--model-type`, `--model-space`, `--conf`, `--
 
 Every standalone model emits class id 0, and each model's output is converted with its own component type, so models do not clash over class ids. The manifest is validated before anything is loaded: a mistake in any field (unknown keys such as a misspelt `confidance`, a wrong value, a missing key, a duplicate component type, a bad MCU pin or hole) is reported with its location, and all the problems found are listed together.
 
-#### The MCU is configured by hand
+#### Manual MCU configuration
 
-The Metro Mini is the circuit's power supply and the anchor that Breadboard-Classifier matches a circuit to a lab with, so a complete circuit needs it. **It is not detected**: you say which holes its pins sit in, with the `mcu` section, using the pin names of the Breadboard-Classifier `mcu` schema (`D0`..`D13`, `A0`..`A5`, `5V`, `3V`, `GND`, `VIN`, `RST`, `RAW`). Give only the pins the circuit uses, and normally `GND` (the report notes it if there is none). The pin names and the holes are validated with the installed Breadboard-Classifier, and two pins cannot share a hole. The MCU is added to the netlist as the `MCU` component with `"origin": "factory"`, and is the same for every image in the run.
+The Metro Mini is the circuit's power supply and the anchor that Breadboard-Classifier matches a circuit to a lab with, so a complete circuit needs it. In manual mode, specify the occupied holes in the `mcu` section, using the pin names of the Breadboard-Classifier `mcu` schema (`D0`..`D13`, `A0`..`A5`, `5V`, `3V`, `GND`, `VIN`, `RST`, `RAW`). Give only the pins the circuit uses, and normally `GND` (the report notes it if there is none). The pin names and the holes are validated with the installed Breadboard-Classifier, and two pins cannot share a hole. The MCU is added to the netlist as the `MCU` component with `"origin": "factory"`, and is the same for every image in the run.
 
 `hole_labels` is required, so you always say which naming the holes are written in: `physical` (the labels this tool produces, see [Hole names](#hole-names)) or `breadboard-classifier` (that package's template labels, such as the holes in its `examples/`). The second is converted to the first by position before use. Both name the same holes, so a label that is valid in one is valid in the other, but means a different hole (`e12` in `breadboard-classifier` labels is `f52` in `physical` ones). Declaring the wrong one puts the MCU in the wrong place and nothing can detect it, so check it against a photo.
 
-**The hole-label convention is unresolved.** Detected components use the physical labels (Daniel's `physical_holes.py`), and the MCU is converted to them, so within one circuit everything agrees. But the physical labels do not agree with Breadboard-Classifier's own board geometry, and it has not been checked which convention matches the labels printed on the board. If that is settled differently later, the hole names in the output, and the `hole_labels` you wrote in the manifest, will need revisiting. See [Hole names](#hole-names).
+#### Automatic Metro Mini V2 localization
+
+Use [`examples/circuit_manifest_auto.json`](examples/circuit_manifest_auto.json) with your component checkpoints. The manifest selects a calibrated camera and the physical contact to represent as `GND`. Use `GND1` for the contact nearer the USB end or `GND2` for the other contact, according to the lab wiring.
+
+```json
+"mcu": {
+  "mode": "automatic",
+  "calibration_profile": "metro-mini-v2-development-phone",
+  "ground_contact": "GND1"
+}
+```
+
+The automatic and manual forms are mutually exclusive. The manual example uses `"mcu": {"hole_labels": "physical", "pins": {"D2": "f10", "GND": "f30"}}`.
+
+**Install and set up the assets.** Run `uv sync --locked` from the checkout. The existing lock supplies the mapper’s dependencies. Ask the capstone team for authorized access to `metro_mini_hole_mapper.zip` and place it at `../integration-inputs/metro_mini_hole_mapper.zip`. From the repository root:
+
+```bash
+metro_zip=../integration-inputs/metro_mini_hole_mapper.zip
+metro_assets=$(mktemp -d)
+printf '%s  %s\n' 9ca50eacd1a5b829fd5e1fe167e384c340cfa95a4eeb7d9752e1f4dd16dabece "$metro_zip" |
+  sha256sum -c - &&
+unzip -q "$metro_zip" -d "$metro_assets" &&
+(cd "$metro_assets/metro_mini_hole_mapper" && sha256sum -c SHA256SUMS) &&
+  cp "$metro_assets/metro_mini_hole_mapper/phase4/reference/metro_mini_front.png" metro_mini/phase4/reference/ &&
+  cp "$metro_assets/metro_mini_hole_mapper/tests/sample.jpg" metro_mini/tests/
+```
+
+`metro_mini/phase4/reference/metro_mini_front.png` is required at runtime. The runtime also uses the checked-in reference JSON, camera calibration and CAD pin coordinates. `metro_mini/tests/sample.jpg` is only needed for the photographic test and demonstration. Both photographs are ignored by Git pending redistribution permission.
+
+Breadboard-Classifier downloads and verifies its corner model, `fastvit_sa24_h_e_bifpn_256_fp32.onnx`, on first use. For offline use, set `BREADBOARD_MODEL_DIR` to the directory containing an authorized copy. This example uses a `breadboard-models` directory next to the checkout. Verify the file before use:
+
+```bash
+export BREADBOARD_MODEL_DIR="$PWD/../breadboard-models"
+printf '%s  %s\n' 7f9f5a8935b2eb22b3ee0245d34996063f54562df390d34714af2d76928695bc \
+  "$BREADBOARD_MODEL_DIR/fastvit_sa24_h_e_bifpn_256_fp32.onnx" | sha256sum -c -
+```
+
+The combined manifest also requires the component checkpoints at the paths you configure. Obtain those from their maintainers through the team’s approved channel. The two standalone commands below require no component checkpoints.
+
+```bash
+uv run --locked python -m metro_mini.tests.test_mapper
+uv run --locked python -m metro_mini.map_holes metro_mini/tests/sample.jpg
+uv run --locked inference.py --input-space raw --circuit examples/circuit_manifest_auto.json \
+  --lab examples/circuit_lab.json -o results metro_mini/tests/sample.jpg
+```
+
+The standalone commands exercise the supplied mapper. The combined command also applies the capture profile, pin adapter and circuit checker. Use a correctly wired blink build and suitable checkpoints to test against the example lab.
+
+**Capture limits.** Use the original 3072 × 4080 EXIF-upright portrait photo from the calibrated development phone’s main camera. Avoid zoom, resizing, cropping and lens changes. Frame the entire 63-column breadboard from about 15–20 cm, with the Metro Mini V2 spanning the centre channel at a 5.4 mm effective board height. Automatic mode requires the original camera image. The capture profile checks dimensions and available zoom metadata. Camera identity and seating height require operator confirmation. A whole-hole shift can evade the geometry checks.
+
+**Electrical limits.** Reports record all 28 physical contacts and both hole-label conventions. The Netlist uses repository labels from Daniel’s `physical_holes.py` and exports 25 compatible pins. It maps the selected ground to `GND` and omits USB, AREF and the other ground. A connection or plausible endpoint on an omitted contact’s strip blocks validation. Lab comparison uses required anchors and any extra anchors on strips used by detections. Missing required anchors block comparison. Use the combined report for the circuit verdict.
+
+**Licensing.** The CAD-derived pin data carries Adafruit’s CC BY-SA 3.0 notice. [Third-party attribution](metro_mini/ATTRIBUTION.md)
+
+**Checksums.** Verify `metro_mini/SHA256SUMS` against the extracted original archive. Use `(cd metro_mini && sha256sum -c SHA256SUMS.local)` for the packaged Python files. The original calibration, reference metadata and pin coordinates retain their archive checksums. Packaging changed imports and entry points while preserving the mapper algorithms and thresholds.
 
 #### What is written
 
-For each image that rectifies, in `<output>/circuit/<manifest file name>/`, which is separate from the single-model outputs:
+Outputs appear in `<output>/circuit/<manifest file name>/`, which is separate from the single-model outputs:
 
 | file | content |
 |---|---|
 | `vision-json/<image>.json` | the combined netlist, named `<image> circuit`. Only the Breadboard-Classifier schema: it loads with `Netlist.from_json` and can be given to `python -m breadboard check` |
-| `report/<image>.json` | what checking found, kept out of the netlist: `ok`, `validated`, `problems`, `notes`, checker `findings`, and `conflicts` |
-| `annotated/<image>.png` | the rectified board with every model's detections, above a drawing of the snapped components. The MCU is not drawn |
+| `report/<image>.json` | what checking found, kept out of the netlist: `ok`, `validated`, `problems`, `notes`, checker `findings`, `conflicts`, and `mcu` evidence with provenance, capture metadata, geometry, physical contacts, and electrical pins |
+| `annotated/<image>.png` | the rectified board with every model's detections, above a drawing of the snapped components. The top view labels MCU contacts with pin names and pipeline hole labels. Automatic insertion positions are projected into that view using the rectification homography |
 
-A raw image is rectified once however many models use it. Models that expect `raw` images get the photo and have their keypoints mapped to canonical space; `canonical` models get the rectified image. Each model is loaded once for the whole run. Images that cannot be rectified are skipped with a warning. With `--input-space canonical` the images are used as they are and every model must be `canonical`.
+A raw image is rectified once however many models use it. Models that expect `raw` images get the photo and have their keypoints mapped to canonical space; `canonical` models get the rectified image. Each model is loaded once for the whole run. Automatic localization reuses this rectification and the original RGB photo. Each attempt gets a report. Unreadable files, unsupported capture inputs and failed rectifications produce skip reports without current Netlists or annotated images. A mapper rejection after rectification can still produce a Netlist of detected components without the MCU. Automatic runs and runs with skipped inputs write a `batch.json` index. Use that index to identify current outputs when reusing an output directory. Duplicate input stems within a run get unique filenames. Manual mode continues to support `--input-space canonical` with canonical-space models.
 
 #### Checking the circuit
 
-Every circuit is checked with the real Breadboard-Classifier checker and the result is printed and written to the report. With `--lab`, it is also compared with that lab, and the command **exits with status 1 if any circuit is not `ok`**. A circuit is `ok` only if it was validated, has no findings and has no conflicts.
+Every circuit is checked with the real Breadboard-Classifier checker and the result is printed and written to the report. In automatic mode or with `--lab`, the command **exits with status 1 if any photograph is skipped or any report is not `ok`**. A circuit is `ok` only if it was validated, has no findings and has no conflicts. A pass without a lab means the general rules passed.
 
 - **A missing MCU is never a pass.** Without an `mcu` section the circuit is reported `NOT VALIDATED` and is never compared with the lab, because the checker would otherwise accept it: a circuit with no MCU can match a lab of the same shape, because nothing anchors the comparison (a test checks this against the installed Breadboard-Classifier). The general rules still run, since what they find is real. A lab with no MCU is refused the same way.
 - **Conflicts are reported, not resolved.** A hole holds one lead, so two components using one hole cannot both be right, for example a resistor and a wire between the same two holes, or a wire in a hole an MCU pin uses. These are listed under `conflicts` as `identical_endpoints` or `shared_hole`, noting whether they come from different models. Nothing is removed or changed: every detection stays in the netlist, and it is left to a person (or later work) to decide which is right. A circuit with conflicts is not `ok`.
@@ -182,15 +236,13 @@ PROBLEMS FOUND: 1 led, 1 mcu, 1 resistor, 3 wire
   finding (extra_component): There is an extra wire on the board that the lab does not use. Take it off the board.
 ```
 
-#### Reproducing it without checkpoints
-
-The tests run the whole pipeline on the example manifest and lab with simulated predictions and mocked models, with no checkpoints, downloads or photos:
+#### Verification without checkpoints
 
 ```bash
-uv run --offline python -m unittest tests.test_circuit -v
+uv run --locked python -m unittest discover -s tests -t .
 ```
 
-These tests mock the YOLO and RF-DETR models, photo loading and rectification, so they show the manifest, merging, remapping, conflicts and checking work, not how a real checkpoint behaves. The first run on real checkpoints is the one to watch.
+The repository tests use simulated predictions for combined inference. The standalone mapper tests above exercise the supplied development photo and require the documented image assets and corner model. Independent labeled photos and real LED and wire checkpoint validation remain open.
 
 #### Adding Daniel's wire checkpoint
 
@@ -303,10 +355,10 @@ Because resistors are symmetric the choice of which keypoint is kp0 is arbitrary
 
 4. Combined circuits (`--circuit`) have limits beyond the single-model ones:
 
-    - The Metro Mini is not detected, only configured by hand, and the same holes are used for every image. A wrong or missing MCU section means the circuit cannot be validated or is validated against the wrong anchor
+    - Manual MCU holes are fixed for a batch. Automatic MCU localization requires the calibrated capture setup and abstains when its checks fail
     - Each component type has one model, and conflicting detections (two components in one hole) are only reported, never resolved, so a noisy model makes a circuit that is never `ok`
     - Only resistors, LEDs and jumper wires. Sensors, buttons and a coin cell are not supported
     - LED polarity stays unknown, so the checker matches an LED either way round
-    - Nothing here has been run on real checkpoints or real photos yet, and the hole-label convention is unresolved (see [Hole names](#hole-names))
+    - The combined photographic smoke test used the resistor checkpoint and the supplied development photo. Real LED and wire checkpoint validation and the user-facing hole-label convention remain open
 
 

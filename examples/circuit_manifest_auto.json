@@ -1,0 +1,30 @@
+{
+  "description": "Automatic Metro Mini V2 localization for original photographs from the calibrated development phone. Select the ground contact used by the lab and set the checkpoint paths.",
+  "models": [
+    {
+      "component_type": "resistor",
+      "checkpoint": "checkpoints/rf-detr-704-square-norm-synth10kv0-rp170.pth",
+      "framework": "rf-detr",
+      "model_space": "canonical",
+      "confidence": 0.5
+    },
+    {
+      "component_type": "led",
+      "checkpoint": "checkpoints/led-model.pth",
+      "framework": "rf-detr",
+      "model_space": "canonical",
+      "device": "cpu"
+    },
+    {
+      "component_type": "wire",
+      "checkpoint": "checkpoints/wire-model.pth",
+      "framework": "rf-detr",
+      "model_space": "canonical"
+    }
+  ],
+  "mcu": {
+    "mode": "automatic",
+    "calibration_profile": "metro-mini-v2-development-phone",
+    "ground_contact": "GND1"
+  }
+}
