@@ -214,7 +214,7 @@ class MetroCombinedTests(unittest.TestCase):
             self.assertNotEqual(results[0].netlist.mcu().pins, results[1].netlist.mcu().pins)
             for result, assignment in zip(results, assignments):
                 self.assertTrue(result.report.ok, result.report.lines())
-                self.assertFalse(equivalent(result.netlist, lab))  # the unprojected extra anchors matter
+                self.assertTrue(equivalent(result.netlist, lab))  # the saved netlist is already the reduced one
                 evidence = json.loads(result.report_path.read_text())["mcu"]
                 self.assertEqual(len(evidence["physical_pins"]), 28)
                 self.assertEqual(evidence["lab_anchor_pins"], ["D2", "GND"])

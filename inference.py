@@ -414,11 +414,15 @@ def run_circuit(manifest: CircuitManifest, image_paths: list[Path], input_space:
         conflicts = find_conflicts(components)
         netlist = Netlist(components=components, name=f"{path.stem} circuit")
 
+        # What is saved is what is validated: the automatic MCU is reduced to the pins that matter (see lab_view)
+        if automatic:
+            netlist, blocks, extra_conflicts = lab_view(netlist, lab, observation)
+        else:
+            blocks, extra_conflicts = [], []
         json_path.write_text(netlist.to_json())
 
-        lab_student, blocks, extra_conflicts = lab_view(netlist, lab, observation) if automatic else (netlist, [], [])
         report = validate_circuit(netlist, lab, conflicts + extra_conflicts, image=str(path), lab_name=lab_name,
-                                  netlist_file=str(json_path), validation_blocks=blocks, lab_student=lab_student)
+                                  netlist_file=str(json_path), validation_blocks=blocks)
         report_path.write_text(json.dumps({**report.to_json(), "mcu": diagnostic_json(asdict(observation))}, indent=2,
                                           allow_nan=False))
         entry.update(status="written", ok=report.ok, mcu_status=observation.status, netlist=str(json_path))

@@ -197,7 +197,7 @@ The standalone commands exercise the supplied mapper. The combined command also 
 
 **Capture limits.** Use the original 3072 × 4080 EXIF-upright portrait photo from the calibrated development phone’s main camera. Avoid zoom, resizing, cropping and lens changes. Frame the entire 63-column breadboard from about 15–20 cm, with the Metro Mini V2 spanning the centre channel at a 5.4 mm effective board height. Automatic mode requires the original camera image. The capture profile checks dimensions and available zoom metadata. Camera identity and seating height require operator confirmation. A whole-hole shift can evade the geometry checks.
 
-**Electrical limits.** Reports record all 28 physical contacts and both hole-label conventions. The Netlist uses repository labels from Daniel’s `physical_holes.py` and exports 25 compatible pins. It maps the selected ground to `GND` and omits USB, AREF and the other ground. A connection or plausible endpoint on an omitted contact’s strip blocks validation. Lab comparison uses required anchors and any extra anchors on strips used by detections. Missing required anchors block comparison. Use the combined report for the circuit verdict.
+**Electrical limits.** Reports record all 28 physical contacts and both hole-label conventions. The Netlist uses repository labels from Daniel’s `physical_holes.py` and maps the selected ground to `GND`, giving 25 compatible pins; USB, AREF and the other ground are omitted. A connection or plausible endpoint on an omitted contact’s strip blocks validation. The saved netlist keeps only some of those 25 pins: see [Which MCU pins are saved](#which-mcu-pins-are-saved). Use the combined report for the circuit verdict.
 
 **Licensing.** The CAD-derived pin data carries Adafruit’s CC BY-SA 3.0 notice. [Third-party attribution](metro_mini/ATTRIBUTION.md)
 
@@ -209,11 +209,36 @@ Outputs appear in `<output>/circuit/<manifest file name>/`, which is separate fr
 
 | file | content |
 |---|---|
-| `vision-json/<image>.json` | the combined netlist, named `<image> circuit`. Only the Breadboard-Classifier schema: it loads with `Netlist.from_json` and can be given to `python -m breadboard check` |
-| `report/<image>.json` | what checking found, kept out of the netlist: `ok`, `validated`, `problems`, `notes`, checker `findings`, `conflicts`, and `mcu` evidence with provenance, capture metadata, geometry, physical contacts, and electrical pins |
+| `vision-json/<image>.json` | the combined netlist, named `<image> circuit`. Only the Breadboard-Classifier schema: it loads with `Netlist.from_json` and can be given to `python -m breadboard check`. With automatic MCU localization its `mcu` carries only some of the detected pins, and it is the same netlist the report validates (see below) |
+| `report/<image>.json` | what checking found, kept out of the netlist: `ok`, `validated`, `problems`, `notes`, checker `findings`, `conflicts`, and `mcu` evidence with provenance, capture metadata, geometry, physical contacts, all 25 electrical pins, the pins that were saved (`exported_pins`, `export_basis`) and the lab anchors (`lab_anchor_pins`) |
 | `annotated/<image>.png` | the rectified board with every model's detections, above a drawing of the snapped components. The top view labels MCU contacts with pin names and pipeline hole labels. Automatic insertion positions are projected into that view using the rectification homography |
 
 A raw image is rectified once however many models use it. Models that expect `raw` images get the photo and have their keypoints mapped to canonical space; `canonical` models get the rectified image. Each model is loaded once for the whole run. Automatic localization reuses this rectification and the original RGB photo. Each attempt gets a report. Unreadable files, unsupported capture inputs and failed rectifications produce skip reports without current Netlists or annotated images. A mapper rejection after rectification can still produce a Netlist of detected components without the MCU. Automatic runs and runs with skipped inputs write a `batch.json` index. Use that index to identify current outputs when reusing an output directory. Duplicate input stems within a run get unique filenames. Manual mode continues to support `--input-space canonical` with canonical-space models.
+
+#### Which MCU pins are saved
+
+Breadboard-Classifier compares a circuit with a lab by matching the labelled MCU pins exactly, as in its hand-written `examples/basicboard_as_seen.json`, which lists only `D3`–`D6` and `GND`. A detected MCU has 25 pins, and the ones on unused strips make a correct circuit differ from a lab that names fewer. So the saved `vision-json` netlist keeps these pins and no others:
+
+- **every pin the lab's `mcu` names** (with `--lab`), or the selected ground as `GND` (without one). A required pin is never dropped because nothing is connected to it: the checker then reports the missing connection.
+- **every pin whose strip a detected part reaches**, whether or not the lab uses it. This is what keeps mistakes visible: a wire in the wrong pin's column makes that pin appear in the netlist, and the checker reports the extra connection.
+
+Nothing is removed to make a circuit match. The same netlist is saved and validated (`report.findings` is the checker run on the saved file), so `python -m breadboard check` on the file gives the same findings as the report.
+
+Two cases save all 25 pins instead, and the report says `export_basis: "unfiltered"` and `validated: false`: the lab names a pin this MCU representation does not have (for example `RAW`), or a detected part reaches an omitted contact (USB, AREF, the other ground). Nothing is compared with the lab then, and the saved file can only fail Breadboard-Classifier's check, never pass it.
+
+The full localization stays in `report/<image>.json` under `mcu`: all 28 physical contacts with both hole-label conventions and their offsets, the 25 electrical pins, the omitted contacts, the geometry checks, the candidate assignment and the projected insertion points.
+
+**Checking the saved file with Stone's own CLI**
+
+```bash
+uv run python -m breadboard check results/circuit/<manifest>/vision-json/<image>.json --lab examples/circuit_lab.json
+```
+
+Use the same lab you gave `--lab` when you ran the pipeline. The saved pins depend on that lab, so a file saved against one lab can fail against another; rerun with the lab you want to check. Exit status 0 and "matches" means the same as `ok` in the report, and `report.findings` is the same list, so the file can be used in place of `basicboard_as_seen.json`.
+
+**Without a lab** there is nothing to name the pins, so the saved MCU is `GND` plus the pins that detected parts reach. Only the general rules run (shorts, an LED with no resistor, and so on), the circuit is `validated` but `lab_compared` is false, and `python -m breadboard check <json>` without `--lab` gives the same result. A circuit saved without a lab should be rerun with `--lab` before comparing it with one. The same applies when the lab has no `mcu`.
+
+Manual MCU configuration is unchanged: the saved MCU is exactly the pins you configured.
 
 #### Checking the circuit
 
@@ -359,6 +384,9 @@ Because resistors are symmetric the choice of which keypoint is kp0 is arbitrary
     - Each component type has one model, and conflicting detections (two components in one hole) are only reported, never resolved, so a noisy model makes a circuit that is never `ok`
     - Only resistors, LEDs and jumper wires. Sensors, buttons and a coin cell are not supported
     - LED polarity stays unknown, so the checker matches an LED either way round
+    - An automatically saved netlist is tied to the lab it was run with: the pins it keeps depend on that lab, so check it against the same lab (or rerun). Without a lab only the general rules run
+    - Only the pins a detected part reaches are saved besides the lab's and the ground. A part that reaches USB, AREF or the second ground blocks validation instead of being checked
+    - Exporting and validating one reduced MCU fixes the JSON mismatch only. It does not change the localization, its thresholds or the hole-label convention, and the exported pin holes still use the `physical_holes.py` labels
     - The combined photographic smoke test used the resistor checkpoint and the supplied development photo. Real LED and wire checkpoint validation and the user-facing hole-label convention remain open
 
 

@@ -406,8 +406,7 @@ class CircuitReport:
 
 def validate_circuit(netlist: Netlist, lab: Netlist | None = None, conflicts: Sequence[Conflict] = (), *,
                      image: str = "", lab_name: str | None = None, netlist_file: str | None = None,
-                     validation_blocks: Sequence[str] = (),
-                     lab_student: Netlist | None = None) -> CircuitReport:
+                     validation_blocks: Sequence[str] = ()) -> CircuitReport:
     """Check a combined circuit with the Breadboard-Classifier checker.
 
     Without an MCU the circuit is reported as NOT validated and is never compared with the lab: the checker's power rules
@@ -439,7 +438,7 @@ def validate_circuit(netlist: Netlist, lab: Netlist | None = None, conflicts: Se
         report.validated = False
         compare = False
 
-    findings = check(lab_student if lab_student is not None else netlist, lab) if compare else check(netlist)
+    findings = check(netlist, lab) if compare else check(netlist)
     report.lab_compared = compare
     report.findings = [_finding_to_json(f) for f in findings]
     return report

@@ -32,6 +32,8 @@ class McuObservation:
     capture: dict = field(default_factory=dict)
     geometry: dict = field(default_factory=dict)
     lab_anchor_pins: list[str] | None = None
+    exported_pins: list[str] | None = None
+    export_basis: str | None = None
 
 
 def diagnostic_json(value):
@@ -136,7 +138,15 @@ def adapt_observation(result: HoleResult, observation: McuObservation) -> Compon
 
 def lab_view(netlist: Netlist, lab: Netlist | None, observation: McuObservation
              ) -> tuple[Netlist, list[str], list[Conflict]]:
-    """Gate unsafe comparisons and project unused extra anchors for exact graph matching."""
+    """The circuit that is both exported and validated: ``(netlist, validation blocks, extra conflicts)``.
+
+    The detected MCU carries all 25 electrical pins, but Breadboard-Classifier matches labelled MCU pins exactly, so a
+    pin on an unused strip makes a correct circuit differ from a lab that names fewer pins. The exported MCU therefore
+    keeps only the pins the lab requires (the selected ground when there is no lab) plus every pin whose strip a
+    detected part reaches. The second set is what keeps wiring mistakes visible: a part in the wrong pin's column makes
+    that pin appear, and the checker reports it. If anything blocks validation (a required pin the MCU lacks, or a part
+    reaching an omitted contact) the MCU is exported unfiltered and nothing is compared with the lab.
+    """
     mcu = netlist.mcu()
     if mcu is None:
         return netlist, observation.reasons, []
@@ -151,18 +161,21 @@ def lab_view(netlist: Netlist, lab: Netlist | None, observation: McuObservation
             if any(pin.hole == hole for pin in c.pins.values()):
                 conflicts.append(Conflict("shared_hole", (hole,), (mcu.id, c.id), ("mcu", c.type)))
 
-    if lab is None or lab.mcu() is None:
-        return netlist, problems, conflicts
-    required = set(lab.mcu().pins)
+    lab_mcu = lab.mcu() if lab is not None else None
+    required = set(lab_mcu.pins) if lab_mcu is not None else {"GND"} & set(mcu.pins)
     missing = required - set(mcu.pins)
     if missing:
         problems.append(f"missing required automatic lab anchors: {', '.join(sorted(missing))}")
     if problems:
+        observation.exported_pins, observation.export_basis = sorted(mcu.pins), "unfiltered"
         return netlist, problems, conflicts
 
     pins = {name: pin.hole for name, pin in mcu.pins.items()
             if name in required or pin.node in used_nodes}
-    observation.lab_anchor_pins = sorted(pins)
+    observation.exported_pins = sorted(pins)
+    observation.export_basis = "lab anchors and used strips" if lab_mcu is not None else "ground and used strips"
+    if lab_mcu is not None:
+        observation.lab_anchor_pins = sorted(pins)
     return Netlist(components=[build_mcu(McuSpec(pins)), *parts], name=netlist.name), problems, conflicts
 
 
