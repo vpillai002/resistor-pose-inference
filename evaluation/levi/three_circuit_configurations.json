@@ -1,0 +1,352 @@
+{
+  "dataset": "Metro Mini V2 fully wired circuit captures",
+  "schema_version": "1.0",
+  "status": "photo_filenames_assigned_coordinates_not_verified",
+  "purpose": "Ground-truth physical placement manifest for end-to-end breadboard vision evaluation; not a Stone CLI circuit JSON.",
+  "hardware": {
+    "breadboard": {
+      "columns": "A-J",
+      "rows": [
+        1,
+        63
+      ],
+      "coordinate_format": "column letter followed by row number"
+    },
+    "mcu": "Adafruit Metro Mini V2",
+    "resistor_nominal_ohms_options": [
+      220,
+      330
+    ]
+  },
+  "capture_plan": {
+    "configurations": 3,
+    "photos_per_configuration": {
+      "config_01": 4,
+      "config_02": 4,
+      "config_03": 5
+    },
+    "total_photos": 13,
+    "instructions": [
+      "Keep the entire breadboard visible and preserve the calibrated camera position.",
+      "Original filenames in ascending order (oldest first). Photos 1–4 belong to config_01, 5–8 to config_02, and 9–13 to config_03.",
+      "Use the actual filenames listed under each configuration.",
+      "Keep the Arduino unpowered during assembly and capture."
+    ]
+  },
+  "verification_notes": [
+    "The assembler reports following the listed hole coordinates. Individual photographs were not independently checked against them.",
+    "Verify actual MCU header alignment, pin labels and jumper connections, especially intended GND connections. Do not assume the planned circuit is electrically correct or compatible with Stone's reference circuit.",
+    "Actual filenames are assigned from the provided screenshot. Record resistor values and any coordinate deviations before treating these as verified ground truth.",
+    "Use the MCU anchor holes and USB orientation to derive remaining pin coordinates only after verifying the physical pinout.",
+    "Convert to the project's native circuit JSON schema separately if required.",
+    "The assembler confirmed that IMG_20261216_094058_093.jpg shows the MCU at the bottom of the breadboard (config_03)."
+  ],
+  "configurations": [
+    {
+      "configuration_id": "config_01",
+      "placement": "top",
+      "mcu": {
+        "component_id": "MCU1",
+        "anchor_pins": {
+          "0": "D4",
+          "A5": "H4"
+        },
+        "usb_direction": "toward row 63"
+      },
+      "resistors": [
+        {
+          "component_id": "R1",
+          "holes": [
+            "A23",
+            "A27"
+          ],
+          "actual_resistance_ohms": null
+        },
+        {
+          "component_id": "R2",
+          "holes": [
+            "A32",
+            "A36"
+          ],
+          "actual_resistance_ohms": null
+        }
+      ],
+      "leds": [
+        {
+          "component_id": "LED1",
+          "anode_long_leg": "B27",
+          "cathode_short_leg": "B28"
+        },
+        {
+          "component_id": "LED2",
+          "anode_long_leg": "B36",
+          "cathode_short_leg": "B37"
+        }
+      ],
+      "jumper_wires": [
+        {
+          "component_id": "W1",
+          "endpoints": [
+            "A6",
+            "B23"
+          ]
+        },
+        {
+          "component_id": "W2",
+          "endpoints": [
+            "A7",
+            "B32"
+          ]
+        },
+        {
+          "component_id": "W3",
+          "endpoints": [
+            "J12",
+            "C28"
+          ]
+        },
+        {
+          "component_id": "W4",
+          "endpoints": [
+            "I12",
+            "C37"
+          ]
+        }
+      ],
+      "photos": [
+        {
+          "screenshot_index": 1,
+          "actual_filename": "IMG_20261215_092914_075.jpg",
+          "suggested_filename": "config_01_photo_01.jpg",
+          "capture": "unverified"
+        },
+        {
+          "screenshot_index": 2,
+          "actual_filename": "IMG_20261215_092941_233.jpg",
+          "suggested_filename": "config_01_photo_02.jpg",
+          "capture": "unverified"
+        },
+        {
+          "screenshot_index": 3,
+          "actual_filename": "IMG_20261215_093008_872.jpg",
+          "suggested_filename": "config_01_photo_03.jpg",
+          "capture": "unverified"
+        },
+        {
+          "screenshot_index": 4,
+          "actual_filename": "IMG_20261215_093022_344.jpg",
+          "suggested_filename": "config_01_photo_04.jpg",
+          "capture": "unverified"
+        }
+      ],
+      "verified": false,
+      "deviations": []
+    },
+    {
+      "configuration_id": "config_02",
+      "placement": "middle",
+      "mcu": {
+        "component_id": "MCU1",
+        "anchor_pins": {
+          "0": "D23",
+          "A5": "H23"
+        },
+        "usb_direction": "toward row 63"
+      },
+      "resistors": [
+        {
+          "component_id": "R1",
+          "holes": [
+            "A42",
+            "A46"
+          ],
+          "actual_resistance_ohms": null
+        },
+        {
+          "component_id": "R2",
+          "holes": [
+            "A51",
+            "A55"
+          ],
+          "actual_resistance_ohms": null
+        }
+      ],
+      "leds": [
+        {
+          "component_id": "LED1",
+          "anode_long_leg": "B46",
+          "cathode_short_leg": "B47"
+        },
+        {
+          "component_id": "LED2",
+          "anode_long_leg": "B55",
+          "cathode_short_leg": "B56"
+        }
+      ],
+      "jumper_wires": [
+        {
+          "component_id": "W1",
+          "endpoints": [
+            "A25",
+            "B42"
+          ]
+        },
+        {
+          "component_id": "W2",
+          "endpoints": [
+            "A26",
+            "B51"
+          ]
+        },
+        {
+          "component_id": "W3",
+          "endpoints": [
+            "J31",
+            "C47"
+          ]
+        },
+        {
+          "component_id": "W4",
+          "endpoints": [
+            "I31",
+            "C56"
+          ]
+        }
+      ],
+      "photos": [
+        {
+          "screenshot_index": 5,
+          "actual_filename": "IMG_20261216_092754_401.jpg",
+          "suggested_filename": "config_02_photo_01.jpg",
+          "capture": "unverified"
+        },
+        {
+          "screenshot_index": 6,
+          "actual_filename": "IMG_20261216_092801_074.jpg",
+          "suggested_filename": "config_02_photo_02.jpg",
+          "capture": "unverified"
+        },
+        {
+          "screenshot_index": 7,
+          "actual_filename": "IMG_20261216_092813_302.jpg",
+          "suggested_filename": "config_02_photo_03.jpg",
+          "capture": "unverified"
+        },
+        {
+          "screenshot_index": 8,
+          "actual_filename": "IMG_20261216_092826_744.jpg",
+          "suggested_filename": "config_02_photo_04.jpg",
+          "capture": "unverified"
+        }
+      ],
+      "verified": false,
+      "deviations": []
+    },
+    {
+      "configuration_id": "config_03",
+      "placement": "bottom",
+      "mcu": {
+        "component_id": "MCU1",
+        "anchor_pins": {
+          "0": "D42",
+          "A5": "H42"
+        },
+        "usb_direction": "toward row 63"
+      },
+      "resistors": [
+        {
+          "component_id": "R1",
+          "holes": [
+            "A20",
+            "A24"
+          ],
+          "actual_resistance_ohms": null
+        },
+        {
+          "component_id": "R2",
+          "holes": [
+            "A29",
+            "A33"
+          ],
+          "actual_resistance_ohms": null
+        }
+      ],
+      "leds": [
+        {
+          "component_id": "LED1",
+          "anode_long_leg": "B24",
+          "cathode_short_leg": "B25"
+        },
+        {
+          "component_id": "LED2",
+          "anode_long_leg": "B33",
+          "cathode_short_leg": "B34"
+        }
+      ],
+      "jumper_wires": [
+        {
+          "component_id": "W1",
+          "endpoints": [
+            "A44",
+            "B20"
+          ]
+        },
+        {
+          "component_id": "W2",
+          "endpoints": [
+            "A45",
+            "B29"
+          ]
+        },
+        {
+          "component_id": "W3",
+          "endpoints": [
+            "J50",
+            "C25"
+          ]
+        },
+        {
+          "component_id": "W4",
+          "endpoints": [
+            "I50",
+            "C34"
+          ]
+        }
+      ],
+      "photos": [
+        {
+          "screenshot_index": 9,
+          "actual_filename": "IMG_20261216_094058_093.jpg",
+          "suggested_filename": "config_03_photo_01.jpg",
+          "capture": "unverified"
+        },
+        {
+          "screenshot_index": 10,
+          "actual_filename": "IMG_20261216_094105_433.jpg",
+          "suggested_filename": "config_03_photo_02.jpg",
+          "capture": "unverified"
+        },
+        {
+          "screenshot_index": 11,
+          "actual_filename": "IMG_20261216_094111_626.jpg",
+          "suggested_filename": "config_03_photo_03.jpg",
+          "capture": "unverified"
+        },
+        {
+          "screenshot_index": 12,
+          "actual_filename": "IMG_20261216_094120_572.jpg",
+          "suggested_filename": "config_03_photo_04.jpg",
+          "capture": "unverified"
+        },
+        {
+          "screenshot_index": 13,
+          "actual_filename": "IMG_20261216_094131_739.jpg",
+          "suggested_filename": "config_03_photo_05.jpg",
+          "capture": "unverified"
+        }
+      ],
+      "verified": false,
+      "deviations": []
+    }
+  ]
+}

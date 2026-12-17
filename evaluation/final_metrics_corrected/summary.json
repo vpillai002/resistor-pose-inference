@@ -1,0 +1,2046 @@
+{
+  "experiments": {
+    "baseline": {
+      "directory": "/home/student/vpillai/cs470/resistor-pose-inference/results_final_batch/circuit/final_circuit_manifest",
+      "thresholds": {
+        "resistor": 0.5,
+        "led": 0.1,
+        "wire": 0.6
+      },
+      "photos": 13
+    },
+    "low_confidence": {
+      "directory": "/home/student/vpillai/cs470/resistor-pose-inference/results_final_low_conf/circuit/final_circuit_low_conf",
+      "thresholds": {
+        "resistor": 0.25,
+        "led": 0.1,
+        "wire": 0.4
+      },
+      "photos": 13
+    },
+    "balanced": {
+      "directory": "/home/student/vpillai/cs470/resistor-pose-inference/results_final_balanced/circuit/final_circuit_balanced",
+      "thresholds": {
+        "resistor": 0.35,
+        "led": 0.1,
+        "wire": 0.6
+      },
+      "photos": 13
+    },
+    "gnd2": {
+      "directory": "/home/student/vpillai/cs470/resistor-pose-inference/results_final_gnd2/circuit/final_circuit_gnd2",
+      "thresholds": {
+        "resistor": 0.35,
+        "led": 0.1,
+        "wire": 0.6
+      },
+      "photos": 13
+    }
+  },
+  "aggregates": {
+    "as_provided/baseline": {
+      "photos": 13,
+      "types": {
+        "resistor": {
+          "exact": {
+            "expected": 26,
+            "predicted": 8,
+            "matched": 8,
+            "unmatched_predictions": 0,
+            "missed": 18,
+            "endpoints_correct": 13,
+            "endpoints_in_matched": 16,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 16,
+            "both_correct": 5,
+            "tp": 13,
+            "precision": 0.8125,
+            "recall": 0.25,
+            "f1": 0.38235294117647056,
+            "endpoint_accuracy_given_matched": 0.8125,
+            "endpoint_accuracy_all_expected": 0.25,
+            "both_correct_given_matched": 0.625,
+            "both_correct_all_expected": 0.19230769230769232
+          },
+          "strip": {
+            "expected": 26,
+            "predicted": 8,
+            "matched": 8,
+            "unmatched_predictions": 0,
+            "missed": 18,
+            "endpoints_correct": 13,
+            "endpoints_in_matched": 16,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 16,
+            "both_correct": 5,
+            "tp": 13,
+            "precision": 0.8125,
+            "recall": 0.25,
+            "f1": 0.38235294117647056,
+            "endpoint_accuracy_given_matched": 0.8125,
+            "endpoint_accuracy_all_expected": 0.25,
+            "both_correct_given_matched": 0.625,
+            "both_correct_all_expected": 0.19230769230769232
+          },
+          "duplicates_exact": 0
+        },
+        "led": {
+          "exact": {
+            "expected": 26,
+            "predicted": 25,
+            "matched": 2,
+            "unmatched_predictions": 23,
+            "missed": 24,
+            "endpoints_correct": 2,
+            "endpoints_in_matched": 4,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 50,
+            "both_correct": 0,
+            "tp": 2,
+            "precision": 0.04,
+            "recall": 0.038461538461538464,
+            "f1": 0.0392156862745098,
+            "endpoint_accuracy_given_matched": 0.5,
+            "endpoint_accuracy_all_expected": 0.038461538461538464,
+            "both_correct_given_matched": 0.0,
+            "both_correct_all_expected": 0.0
+          },
+          "strip": {
+            "expected": 26,
+            "predicted": 25,
+            "matched": 11,
+            "unmatched_predictions": 14,
+            "missed": 15,
+            "endpoints_correct": 13,
+            "endpoints_in_matched": 22,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 50,
+            "both_correct": 2,
+            "tp": 13,
+            "precision": 0.26,
+            "recall": 0.25,
+            "f1": 0.2549019607843137,
+            "endpoint_accuracy_given_matched": 0.5909090909090909,
+            "endpoint_accuracy_all_expected": 0.25,
+            "both_correct_given_matched": 0.18181818181818182,
+            "both_correct_all_expected": 0.07692307692307693
+          },
+          "duplicates_exact": 0
+        },
+        "wire": {
+          "exact": {
+            "expected": 52,
+            "predicted": 41,
+            "matched": 18,
+            "unmatched_predictions": 23,
+            "missed": 34,
+            "endpoints_correct": 18,
+            "endpoints_in_matched": 36,
+            "endpoints_expected": 104,
+            "endpoints_predicted": 82,
+            "both_correct": 0,
+            "tp": 18,
+            "precision": 0.21951219512195122,
+            "recall": 0.17307692307692307,
+            "f1": 0.19354838709677416,
+            "endpoint_accuracy_given_matched": 0.5,
+            "endpoint_accuracy_all_expected": 0.17307692307692307,
+            "both_correct_given_matched": 0.0,
+            "both_correct_all_expected": 0.0
+          },
+          "strip": {
+            "expected": 52,
+            "predicted": 41,
+            "matched": 22,
+            "unmatched_predictions": 19,
+            "missed": 30,
+            "endpoints_correct": 23,
+            "endpoints_in_matched": 44,
+            "endpoints_expected": 104,
+            "endpoints_predicted": 82,
+            "both_correct": 1,
+            "tp": 23,
+            "precision": 0.2804878048780488,
+            "recall": 0.22115384615384615,
+            "f1": 0.24731182795698925,
+            "endpoint_accuracy_given_matched": 0.5227272727272727,
+            "endpoint_accuracy_all_expected": 0.22115384615384615,
+            "both_correct_given_matched": 0.045454545454545456,
+            "both_correct_all_expected": 0.019230769230769232
+          },
+          "duplicates_exact": 0
+        },
+        "all": {
+          "exact": {
+            "expected": 104,
+            "predicted": 74,
+            "matched": 28,
+            "unmatched_predictions": 46,
+            "missed": 76,
+            "endpoints_correct": 33,
+            "endpoints_in_matched": 56,
+            "endpoints_expected": 208,
+            "endpoints_predicted": 148,
+            "both_correct": 5,
+            "tp": 33,
+            "precision": 0.22297297297297297,
+            "recall": 0.15865384615384615,
+            "f1": 0.1853932584269663,
+            "endpoint_accuracy_given_matched": 0.5892857142857143,
+            "endpoint_accuracy_all_expected": 0.15865384615384615,
+            "both_correct_given_matched": 0.17857142857142858,
+            "both_correct_all_expected": 0.04807692307692308
+          },
+          "strip": {
+            "expected": 104,
+            "predicted": 74,
+            "matched": 41,
+            "unmatched_predictions": 33,
+            "missed": 63,
+            "endpoints_correct": 49,
+            "endpoints_in_matched": 82,
+            "endpoints_expected": 208,
+            "endpoints_predicted": 148,
+            "both_correct": 8,
+            "tp": 49,
+            "precision": 0.3310810810810811,
+            "recall": 0.23557692307692307,
+            "f1": 0.2752808988764045,
+            "endpoint_accuracy_given_matched": 0.5975609756097561,
+            "endpoint_accuracy_all_expected": 0.23557692307692307,
+            "both_correct_given_matched": 0.1951219512195122,
+            "both_correct_all_expected": 0.07692307692307693
+          },
+          "duplicates_exact": 0
+        }
+      },
+      "circuit": {
+        "photos": 13,
+        "exports": 13,
+        "general_rules_pass": 1,
+        "problems_found": 3,
+        "not_validated": 9,
+        "conflicts_total": 18,
+        "conflicts_shared_hole": 18,
+        "conflicts_identical_endpoints": 0,
+        "conflicts_cross_model": 9,
+        "conflicts_with_mcu": 4,
+        "not_validated_unselected_ground": 6,
+        "not_validated_other_omitted_contact": 1,
+        "not_validated_mcu_not_assigned": 2,
+        "photos_with_conflicts": 8,
+        "reconstructed_exact": 0,
+        "reconstructed_strip": 0,
+        "graph_equivalent": 0,
+        "fully_correct": 0,
+        "general_pass_but_not_reconstructed": 1
+      },
+      "mcu": {
+        "photos": 13,
+        "assigned": 11,
+        "unconfirmed": 1,
+        "rejected": 1,
+        "anchors_expected": 26,
+        "anchors_exact": 22,
+        "anchors_strip": 22,
+        "anchors_in_assigned": 22,
+        "derived_pins_expected": 338,
+        "derived_pins_exact": 286,
+        "derived_pins_strip": 286,
+        "derived_pins_in_assigned": 286
+      }
+    },
+    "as_provided/low_confidence": {
+      "photos": 13,
+      "types": {
+        "resistor": {
+          "exact": {
+            "expected": 26,
+            "predicted": 25,
+            "matched": 18,
+            "unmatched_predictions": 7,
+            "missed": 8,
+            "endpoints_correct": 32,
+            "endpoints_in_matched": 36,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 50,
+            "both_correct": 14,
+            "tp": 32,
+            "precision": 0.64,
+            "recall": 0.6153846153846154,
+            "f1": 0.6274509803921569,
+            "endpoint_accuracy_given_matched": 0.8888888888888888,
+            "endpoint_accuracy_all_expected": 0.6153846153846154,
+            "both_correct_given_matched": 0.7777777777777778,
+            "both_correct_all_expected": 0.5384615384615384
+          },
+          "strip": {
+            "expected": 26,
+            "predicted": 25,
+            "matched": 18,
+            "unmatched_predictions": 7,
+            "missed": 8,
+            "endpoints_correct": 32,
+            "endpoints_in_matched": 36,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 50,
+            "both_correct": 14,
+            "tp": 32,
+            "precision": 0.64,
+            "recall": 0.6153846153846154,
+            "f1": 0.6274509803921569,
+            "endpoint_accuracy_given_matched": 0.8888888888888888,
+            "endpoint_accuracy_all_expected": 0.6153846153846154,
+            "both_correct_given_matched": 0.7777777777777778,
+            "both_correct_all_expected": 0.5384615384615384
+          },
+          "duplicates_exact": 0
+        },
+        "led": {
+          "exact": {
+            "expected": 26,
+            "predicted": 25,
+            "matched": 2,
+            "unmatched_predictions": 23,
+            "missed": 24,
+            "endpoints_correct": 2,
+            "endpoints_in_matched": 4,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 50,
+            "both_correct": 0,
+            "tp": 2,
+            "precision": 0.04,
+            "recall": 0.038461538461538464,
+            "f1": 0.0392156862745098,
+            "endpoint_accuracy_given_matched": 0.5,
+            "endpoint_accuracy_all_expected": 0.038461538461538464,
+            "both_correct_given_matched": 0.0,
+            "both_correct_all_expected": 0.0
+          },
+          "strip": {
+            "expected": 26,
+            "predicted": 25,
+            "matched": 11,
+            "unmatched_predictions": 14,
+            "missed": 15,
+            "endpoints_correct": 13,
+            "endpoints_in_matched": 22,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 50,
+            "both_correct": 2,
+            "tp": 13,
+            "precision": 0.26,
+            "recall": 0.25,
+            "f1": 0.2549019607843137,
+            "endpoint_accuracy_given_matched": 0.5909090909090909,
+            "endpoint_accuracy_all_expected": 0.25,
+            "both_correct_given_matched": 0.18181818181818182,
+            "both_correct_all_expected": 0.07692307692307693
+          },
+          "duplicates_exact": 0
+        },
+        "wire": {
+          "exact": {
+            "expected": 52,
+            "predicted": 90,
+            "matched": 27,
+            "unmatched_predictions": 63,
+            "missed": 25,
+            "endpoints_correct": 27,
+            "endpoints_in_matched": 54,
+            "endpoints_expected": 104,
+            "endpoints_predicted": 180,
+            "both_correct": 0,
+            "tp": 27,
+            "precision": 0.15,
+            "recall": 0.25961538461538464,
+            "f1": 0.19014084507042253,
+            "endpoint_accuracy_given_matched": 0.5,
+            "endpoint_accuracy_all_expected": 0.25961538461538464,
+            "both_correct_given_matched": 0.0,
+            "both_correct_all_expected": 0.0
+          },
+          "strip": {
+            "expected": 52,
+            "predicted": 90,
+            "matched": 33,
+            "unmatched_predictions": 57,
+            "missed": 19,
+            "endpoints_correct": 35,
+            "endpoints_in_matched": 66,
+            "endpoints_expected": 104,
+            "endpoints_predicted": 180,
+            "both_correct": 2,
+            "tp": 35,
+            "precision": 0.19444444444444445,
+            "recall": 0.33653846153846156,
+            "f1": 0.24647887323943662,
+            "endpoint_accuracy_given_matched": 0.5303030303030303,
+            "endpoint_accuracy_all_expected": 0.33653846153846156,
+            "both_correct_given_matched": 0.06060606060606061,
+            "both_correct_all_expected": 0.038461538461538464
+          },
+          "duplicates_exact": 0
+        },
+        "all": {
+          "exact": {
+            "expected": 104,
+            "predicted": 140,
+            "matched": 47,
+            "unmatched_predictions": 93,
+            "missed": 57,
+            "endpoints_correct": 61,
+            "endpoints_in_matched": 94,
+            "endpoints_expected": 208,
+            "endpoints_predicted": 280,
+            "both_correct": 14,
+            "tp": 61,
+            "precision": 0.21785714285714286,
+            "recall": 0.2932692307692308,
+            "f1": 0.25000000000000006,
+            "endpoint_accuracy_given_matched": 0.648936170212766,
+            "endpoint_accuracy_all_expected": 0.2932692307692308,
+            "both_correct_given_matched": 0.2978723404255319,
+            "both_correct_all_expected": 0.1346153846153846
+          },
+          "strip": {
+            "expected": 104,
+            "predicted": 140,
+            "matched": 62,
+            "unmatched_predictions": 78,
+            "missed": 42,
+            "endpoints_correct": 80,
+            "endpoints_in_matched": 124,
+            "endpoints_expected": 208,
+            "endpoints_predicted": 280,
+            "both_correct": 18,
+            "tp": 80,
+            "precision": 0.2857142857142857,
+            "recall": 0.38461538461538464,
+            "f1": 0.32786885245901637,
+            "endpoint_accuracy_given_matched": 0.6451612903225806,
+            "endpoint_accuracy_all_expected": 0.38461538461538464,
+            "both_correct_given_matched": 0.2903225806451613,
+            "both_correct_all_expected": 0.17307692307692307
+          },
+          "duplicates_exact": 0
+        }
+      },
+      "circuit": {
+        "photos": 13,
+        "exports": 13,
+        "general_rules_pass": 0,
+        "problems_found": 2,
+        "not_validated": 11,
+        "conflicts_total": 56,
+        "conflicts_shared_hole": 56,
+        "conflicts_identical_endpoints": 0,
+        "conflicts_cross_model": 16,
+        "conflicts_with_mcu": 5,
+        "not_validated_unselected_ground": 8,
+        "not_validated_other_omitted_contact": 1,
+        "not_validated_mcu_not_assigned": 2,
+        "photos_with_conflicts": 11,
+        "reconstructed_exact": 0,
+        "reconstructed_strip": 0,
+        "graph_equivalent": 0,
+        "fully_correct": 0,
+        "general_pass_but_not_reconstructed": 0
+      },
+      "mcu": {
+        "photos": 13,
+        "assigned": 11,
+        "unconfirmed": 1,
+        "rejected": 1,
+        "anchors_expected": 26,
+        "anchors_exact": 22,
+        "anchors_strip": 22,
+        "anchors_in_assigned": 22,
+        "derived_pins_expected": 338,
+        "derived_pins_exact": 286,
+        "derived_pins_strip": 286,
+        "derived_pins_in_assigned": 286
+      }
+    },
+    "as_provided/balanced": {
+      "photos": 13,
+      "types": {
+        "resistor": {
+          "exact": {
+            "expected": 26,
+            "predicted": 17,
+            "matched": 16,
+            "unmatched_predictions": 1,
+            "missed": 10,
+            "endpoints_correct": 25,
+            "endpoints_in_matched": 32,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 34,
+            "both_correct": 9,
+            "tp": 25,
+            "precision": 0.7352941176470589,
+            "recall": 0.4807692307692308,
+            "f1": 0.5813953488372092,
+            "endpoint_accuracy_given_matched": 0.78125,
+            "endpoint_accuracy_all_expected": 0.4807692307692308,
+            "both_correct_given_matched": 0.5625,
+            "both_correct_all_expected": 0.34615384615384615
+          },
+          "strip": {
+            "expected": 26,
+            "predicted": 17,
+            "matched": 16,
+            "unmatched_predictions": 1,
+            "missed": 10,
+            "endpoints_correct": 25,
+            "endpoints_in_matched": 32,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 34,
+            "both_correct": 9,
+            "tp": 25,
+            "precision": 0.7352941176470589,
+            "recall": 0.4807692307692308,
+            "f1": 0.5813953488372092,
+            "endpoint_accuracy_given_matched": 0.78125,
+            "endpoint_accuracy_all_expected": 0.4807692307692308,
+            "both_correct_given_matched": 0.5625,
+            "both_correct_all_expected": 0.34615384615384615
+          },
+          "duplicates_exact": 0
+        },
+        "led": {
+          "exact": {
+            "expected": 26,
+            "predicted": 25,
+            "matched": 2,
+            "unmatched_predictions": 23,
+            "missed": 24,
+            "endpoints_correct": 2,
+            "endpoints_in_matched": 4,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 50,
+            "both_correct": 0,
+            "tp": 2,
+            "precision": 0.04,
+            "recall": 0.038461538461538464,
+            "f1": 0.0392156862745098,
+            "endpoint_accuracy_given_matched": 0.5,
+            "endpoint_accuracy_all_expected": 0.038461538461538464,
+            "both_correct_given_matched": 0.0,
+            "both_correct_all_expected": 0.0
+          },
+          "strip": {
+            "expected": 26,
+            "predicted": 25,
+            "matched": 11,
+            "unmatched_predictions": 14,
+            "missed": 15,
+            "endpoints_correct": 13,
+            "endpoints_in_matched": 22,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 50,
+            "both_correct": 2,
+            "tp": 13,
+            "precision": 0.26,
+            "recall": 0.25,
+            "f1": 0.2549019607843137,
+            "endpoint_accuracy_given_matched": 0.5909090909090909,
+            "endpoint_accuracy_all_expected": 0.25,
+            "both_correct_given_matched": 0.18181818181818182,
+            "both_correct_all_expected": 0.07692307692307693
+          },
+          "duplicates_exact": 0
+        },
+        "wire": {
+          "exact": {
+            "expected": 52,
+            "predicted": 41,
+            "matched": 18,
+            "unmatched_predictions": 23,
+            "missed": 34,
+            "endpoints_correct": 18,
+            "endpoints_in_matched": 36,
+            "endpoints_expected": 104,
+            "endpoints_predicted": 82,
+            "both_correct": 0,
+            "tp": 18,
+            "precision": 0.21951219512195122,
+            "recall": 0.17307692307692307,
+            "f1": 0.19354838709677416,
+            "endpoint_accuracy_given_matched": 0.5,
+            "endpoint_accuracy_all_expected": 0.17307692307692307,
+            "both_correct_given_matched": 0.0,
+            "both_correct_all_expected": 0.0
+          },
+          "strip": {
+            "expected": 52,
+            "predicted": 41,
+            "matched": 22,
+            "unmatched_predictions": 19,
+            "missed": 30,
+            "endpoints_correct": 23,
+            "endpoints_in_matched": 44,
+            "endpoints_expected": 104,
+            "endpoints_predicted": 82,
+            "both_correct": 1,
+            "tp": 23,
+            "precision": 0.2804878048780488,
+            "recall": 0.22115384615384615,
+            "f1": 0.24731182795698925,
+            "endpoint_accuracy_given_matched": 0.5227272727272727,
+            "endpoint_accuracy_all_expected": 0.22115384615384615,
+            "both_correct_given_matched": 0.045454545454545456,
+            "both_correct_all_expected": 0.019230769230769232
+          },
+          "duplicates_exact": 0
+        },
+        "all": {
+          "exact": {
+            "expected": 104,
+            "predicted": 83,
+            "matched": 36,
+            "unmatched_predictions": 47,
+            "missed": 68,
+            "endpoints_correct": 45,
+            "endpoints_in_matched": 72,
+            "endpoints_expected": 208,
+            "endpoints_predicted": 166,
+            "both_correct": 9,
+            "tp": 45,
+            "precision": 0.2710843373493976,
+            "recall": 0.21634615384615385,
+            "f1": 0.24064171122994651,
+            "endpoint_accuracy_given_matched": 0.625,
+            "endpoint_accuracy_all_expected": 0.21634615384615385,
+            "both_correct_given_matched": 0.25,
+            "both_correct_all_expected": 0.08653846153846154
+          },
+          "strip": {
+            "expected": 104,
+            "predicted": 83,
+            "matched": 49,
+            "unmatched_predictions": 34,
+            "missed": 55,
+            "endpoints_correct": 61,
+            "endpoints_in_matched": 98,
+            "endpoints_expected": 208,
+            "endpoints_predicted": 166,
+            "both_correct": 12,
+            "tp": 61,
+            "precision": 0.3674698795180723,
+            "recall": 0.2932692307692308,
+            "f1": 0.3262032085561498,
+            "endpoint_accuracy_given_matched": 0.6224489795918368,
+            "endpoint_accuracy_all_expected": 0.2932692307692308,
+            "both_correct_given_matched": 0.24489795918367346,
+            "both_correct_all_expected": 0.11538461538461539
+          },
+          "duplicates_exact": 0
+        }
+      },
+      "circuit": {
+        "photos": 13,
+        "exports": 13,
+        "general_rules_pass": 1,
+        "problems_found": 3,
+        "not_validated": 9,
+        "conflicts_total": 20,
+        "conflicts_shared_hole": 20,
+        "conflicts_identical_endpoints": 0,
+        "conflicts_cross_model": 10,
+        "conflicts_with_mcu": 4,
+        "not_validated_unselected_ground": 6,
+        "not_validated_other_omitted_contact": 1,
+        "not_validated_mcu_not_assigned": 2,
+        "photos_with_conflicts": 8,
+        "reconstructed_exact": 0,
+        "reconstructed_strip": 0,
+        "graph_equivalent": 0,
+        "fully_correct": 0,
+        "general_pass_but_not_reconstructed": 1
+      },
+      "mcu": {
+        "photos": 13,
+        "assigned": 11,
+        "unconfirmed": 1,
+        "rejected": 1,
+        "anchors_expected": 26,
+        "anchors_exact": 22,
+        "anchors_strip": 22,
+        "anchors_in_assigned": 22,
+        "derived_pins_expected": 338,
+        "derived_pins_exact": 286,
+        "derived_pins_strip": 286,
+        "derived_pins_in_assigned": 286
+      }
+    },
+    "as_provided/gnd2": {
+      "photos": 13,
+      "types": {
+        "resistor": {
+          "exact": {
+            "expected": 26,
+            "predicted": 17,
+            "matched": 16,
+            "unmatched_predictions": 1,
+            "missed": 10,
+            "endpoints_correct": 25,
+            "endpoints_in_matched": 32,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 34,
+            "both_correct": 9,
+            "tp": 25,
+            "precision": 0.7352941176470589,
+            "recall": 0.4807692307692308,
+            "f1": 0.5813953488372092,
+            "endpoint_accuracy_given_matched": 0.78125,
+            "endpoint_accuracy_all_expected": 0.4807692307692308,
+            "both_correct_given_matched": 0.5625,
+            "both_correct_all_expected": 0.34615384615384615
+          },
+          "strip": {
+            "expected": 26,
+            "predicted": 17,
+            "matched": 16,
+            "unmatched_predictions": 1,
+            "missed": 10,
+            "endpoints_correct": 25,
+            "endpoints_in_matched": 32,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 34,
+            "both_correct": 9,
+            "tp": 25,
+            "precision": 0.7352941176470589,
+            "recall": 0.4807692307692308,
+            "f1": 0.5813953488372092,
+            "endpoint_accuracy_given_matched": 0.78125,
+            "endpoint_accuracy_all_expected": 0.4807692307692308,
+            "both_correct_given_matched": 0.5625,
+            "both_correct_all_expected": 0.34615384615384615
+          },
+          "duplicates_exact": 0
+        },
+        "led": {
+          "exact": {
+            "expected": 26,
+            "predicted": 25,
+            "matched": 2,
+            "unmatched_predictions": 23,
+            "missed": 24,
+            "endpoints_correct": 2,
+            "endpoints_in_matched": 4,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 50,
+            "both_correct": 0,
+            "tp": 2,
+            "precision": 0.04,
+            "recall": 0.038461538461538464,
+            "f1": 0.0392156862745098,
+            "endpoint_accuracy_given_matched": 0.5,
+            "endpoint_accuracy_all_expected": 0.038461538461538464,
+            "both_correct_given_matched": 0.0,
+            "both_correct_all_expected": 0.0
+          },
+          "strip": {
+            "expected": 26,
+            "predicted": 25,
+            "matched": 11,
+            "unmatched_predictions": 14,
+            "missed": 15,
+            "endpoints_correct": 13,
+            "endpoints_in_matched": 22,
+            "endpoints_expected": 52,
+            "endpoints_predicted": 50,
+            "both_correct": 2,
+            "tp": 13,
+            "precision": 0.26,
+            "recall": 0.25,
+            "f1": 0.2549019607843137,
+            "endpoint_accuracy_given_matched": 0.5909090909090909,
+            "endpoint_accuracy_all_expected": 0.25,
+            "both_correct_given_matched": 0.18181818181818182,
+            "both_correct_all_expected": 0.07692307692307693
+          },
+          "duplicates_exact": 0
+        },
+        "wire": {
+          "exact": {
+            "expected": 52,
+            "predicted": 41,
+            "matched": 18,
+            "unmatched_predictions": 23,
+            "missed": 34,
+            "endpoints_correct": 18,
+            "endpoints_in_matched": 36,
+            "endpoints_expected": 104,
+            "endpoints_predicted": 82,
+            "both_correct": 0,
+            "tp": 18,
+            "precision": 0.21951219512195122,
+            "recall": 0.17307692307692307,
+            "f1": 0.19354838709677416,
+            "endpoint_accuracy_given_matched": 0.5,
+            "endpoint_accuracy_all_expected": 0.17307692307692307,
+            "both_correct_given_matched": 0.0,
+            "both_correct_all_expected": 0.0
+          },
+          "strip": {
+            "expected": 52,
+            "predicted": 41,
+            "matched": 22,
+            "unmatched_predictions": 19,
+            "missed": 30,
+            "endpoints_correct": 23,
+            "endpoints_in_matched": 44,
+            "endpoints_expected": 104,
+            "endpoints_predicted": 82,
+            "both_correct": 1,
+            "tp": 23,
+            "precision": 0.2804878048780488,
+            "recall": 0.22115384615384615,
+            "f1": 0.24731182795698925,
+            "endpoint_accuracy_given_matched": 0.5227272727272727,
+            "endpoint_accuracy_all_expected": 0.22115384615384615,
+            "both_correct_given_matched": 0.045454545454545456,
+            "both_correct_all_expected": 0.019230769230769232
+          },
+          "duplicates_exact": 0
+        },
+        "all": {
+          "exact": {
+            "expected": 104,
+            "predicted": 83,
+            "matched": 36,
+            "unmatched_predictions": 47,
+            "missed": 68,
+            "endpoints_correct": 45,
+            "endpoints_in_matched": 72,
+            "endpoints_expected": 208,
+            "endpoints_predicted": 166,
+            "both_correct": 9,
+            "tp": 45,
+            "precision": 0.2710843373493976,
+            "recall": 0.21634615384615385,
+            "f1": 0.24064171122994651,
+            "endpoint_accuracy_given_matched": 0.625,
+            "endpoint_accuracy_all_expected": 0.21634615384615385,
+            "both_correct_given_matched": 0.25,
+            "both_correct_all_expected": 0.08653846153846154
+          },
+          "strip": {
+            "expected": 104,
+            "predicted": 83,
+            "matched": 49,
+            "unmatched_predictions": 34,
+            "missed": 55,
+            "endpoints_correct": 61,
+            "endpoints_in_matched": 98,
+            "endpoints_expected": 208,
+            "endpoints_predicted": 166,
+            "both_correct": 12,
+            "tp": 61,
+            "precision": 0.3674698795180723,
+            "recall": 0.2932692307692308,
+            "f1": 0.3262032085561498,
+            "endpoint_accuracy_given_matched": 0.6224489795918368,
+            "endpoint_accuracy_all_expected": 0.2932692307692308,
+            "both_correct_given_matched": 0.24489795918367346,
+            "both_correct_all_expected": 0.11538461538461539
+          },
+          "duplicates_exact": 0
+        }
+      },
+      "circuit": {
+        "photos": 13,
+        "exports": 13,
+        "general_rules_pass": 2,
+        "problems_found": 5,
+        "not_validated": 6,
+        "conflicts_total": 20,
+        "conflicts_shared_hole": 20,
+        "conflicts_identical_endpoints": 0,
+        "conflicts_cross_model": 10,
+        "conflicts_with_mcu": 4,
+        "not_validated_unselected_ground": 3,
+        "not_validated_other_omitted_contact": 1,
+        "not_validated_mcu_not_assigned": 2,
+        "photos_with_conflicts": 8,
+        "reconstructed_exact": 0,
+        "reconstructed_strip": 0,
+        "graph_equivalent": 0,
+        "fully_correct": 0,
+        "general_pass_but_not_reconstructed": 2
+      },
+      "mcu": {
+        "photos": 13,
+        "assigned": 11,
+        "unconfirmed": 1,
+        "rejected": 1,
+        "anchors_expected": 26,
+        "anchors_exact": 22,
+        "anchors_strip": 22,
+        "anchors_in_assigned": 22,
+        "derived_pins_expected": 338,
+        "derived_pins_exact": 286,
+        "derived_pins_strip": 286,
+        "derived_pins_in_assigned": 286
+      }
+    }
+  },
+  "regrouping": {
+    "per_photo": {
+      "IMG_20261215_092914_075": {
+        "as_provided": "config_01",
+        "anchor_consistent": "config_01",
+        "basis": "inherited_from_group"
+      },
+      "IMG_20261215_092941_233": {
+        "as_provided": "config_01",
+        "anchor_consistent": "config_01",
+        "basis": "inherited_from_group"
+      },
+      "IMG_20261215_093008_872": {
+        "as_provided": "config_01",
+        "anchor_consistent": "config_01",
+        "basis": "anchor_match"
+      },
+      "IMG_20261215_093022_344": {
+        "as_provided": "config_01",
+        "anchor_consistent": "config_01",
+        "basis": "anchor_match"
+      },
+      "IMG_20261216_092754_401": {
+        "as_provided": "config_02",
+        "anchor_consistent": "config_02",
+        "basis": "anchor_match"
+      },
+      "IMG_20261216_092801_074": {
+        "as_provided": "config_02",
+        "anchor_consistent": "config_02",
+        "basis": "anchor_match"
+      },
+      "IMG_20261216_092813_302": {
+        "as_provided": "config_02",
+        "anchor_consistent": "config_02",
+        "basis": "anchor_match"
+      },
+      "IMG_20261216_092826_744": {
+        "as_provided": "config_02",
+        "anchor_consistent": "config_02",
+        "basis": "anchor_match"
+      },
+      "IMG_20261216_094058_093": {
+        "as_provided": "config_03",
+        "anchor_consistent": "config_03",
+        "basis": "anchor_match"
+      },
+      "IMG_20261216_094105_433": {
+        "as_provided": "config_03",
+        "anchor_consistent": "config_03",
+        "basis": "anchor_match"
+      },
+      "IMG_20261216_094111_626": {
+        "as_provided": "config_03",
+        "anchor_consistent": "config_03",
+        "basis": "anchor_match"
+      },
+      "IMG_20261216_094120_572": {
+        "as_provided": "config_03",
+        "anchor_consistent": "config_03",
+        "basis": "anchor_match"
+      },
+      "IMG_20261216_094131_739": {
+        "as_provided": "config_03",
+        "anchor_consistent": "config_03",
+        "basis": "anchor_match"
+      }
+    },
+    "groups": {
+      "config_01": {
+        "as_provided": "config_01",
+        "anchor_consistent": "config_01",
+        "basis": "anchor_match",
+        "assigned_photos": 2,
+        "photos": 4
+      },
+      "config_02": {
+        "as_provided": "config_02",
+        "anchor_consistent": "config_02",
+        "basis": "anchor_match",
+        "assigned_photos": 4,
+        "photos": 4
+      },
+      "config_03": {
+        "as_provided": "config_03",
+        "anchor_consistent": "config_03",
+        "basis": "anchor_match",
+        "assigned_photos": 5,
+        "photos": 5
+      }
+    },
+    "notes": []
+  },
+  "ground_truth_issues": [
+    {
+      "kind": "file_marked_unverified",
+      "detail": "status='photo_filenames_assigned_coordinates_not_verified'; per-configuration verified flags={'config_01': False, 'config_02': False, 'config_03': False}. The confirmation has not been written into the file"
+    },
+    {
+      "kind": "mcu_pins_touched_by_parts",
+      "detail": "config_01: ['D2', 'D3', 'GND2']"
+    },
+    {
+      "kind": "mcu_pins_touched_by_parts",
+      "detail": "config_02: ['D2', 'D3', 'GND2']"
+    },
+    {
+      "kind": "mcu_pins_touched_by_parts",
+      "detail": "config_03: ['D2', 'D3', 'GND2']"
+    }
+  ],
+  "coordinate_conversion": {
+    "pins_checked": 1232,
+    "disagreements": 0,
+    "examples": []
+  },
+  "reconciliation": [
+    {
+      "experiment": "baseline",
+      "photos": 13,
+      "annotated_images": 13,
+      "netlist_totals": {
+        "resistor": 8,
+        "led": 25,
+        "wire": 41
+      },
+      "report_totals": {
+        "resistor": 8,
+        "led": 25,
+        "wire": 41
+      },
+      "mcu_in_netlists": 11,
+      "mcu_in_reports": 11,
+      "agree": true,
+      "terminal_lines": [
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_092914_075.jpg: 4 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_092941_233.jpg: 4 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_093008_872.jpg: 7 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_093022_344.jpg: 6 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092754_401.jpg: 6 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092801_074.jpg: 10 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092813_302.jpg: 9 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092826_744.jpg: 8 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094058_093.jpg: 6 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094105_433.jpg: 6 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094111_626.jpg: 6 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094120_572.jpg: 9 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094131_739.jpg: 4 components"
+      ]
+    },
+    {
+      "experiment": "low_confidence",
+      "photos": 13,
+      "annotated_images": 13,
+      "netlist_totals": {
+        "resistor": 25,
+        "led": 25,
+        "wire": 90
+      },
+      "report_totals": {
+        "resistor": 25,
+        "led": 25,
+        "wire": 90
+      },
+      "mcu_in_netlists": 11,
+      "mcu_in_reports": 11,
+      "agree": true,
+      "terminal_lines": [
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_092914_075.jpg: 4 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_092941_233.jpg: 15 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_093008_872.jpg: 13 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_093022_344.jpg: 13 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092754_401.jpg: 8 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092801_074.jpg: 13 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092813_302.jpg: 10 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092826_744.jpg: 13 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094058_093.jpg: 16 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094105_433.jpg: 10 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094111_626.jpg: 11 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094120_572.jpg: 19 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094131_739.jpg: 6 components"
+      ]
+    },
+    {
+      "experiment": "balanced",
+      "photos": 13,
+      "annotated_images": 13,
+      "netlist_totals": {
+        "resistor": 17,
+        "led": 25,
+        "wire": 41
+      },
+      "report_totals": {
+        "resistor": 17,
+        "led": 25,
+        "wire": 41
+      },
+      "mcu_in_netlists": 11,
+      "mcu_in_reports": 11,
+      "agree": true,
+      "terminal_lines": [
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_092914_075.jpg: 4 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_092941_233.jpg: 4 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_093008_872.jpg: 7 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_093022_344.jpg: 7 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092754_401.jpg: 6 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092801_074.jpg: 11 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092813_302.jpg: 10 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092826_744.jpg: 8 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094058_093.jpg: 9 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094105_433.jpg: 6 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094111_626.jpg: 7 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094120_572.jpg: 10 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094131_739.jpg: 5 components"
+      ]
+    },
+    {
+      "experiment": "gnd2",
+      "photos": 13,
+      "annotated_images": 13,
+      "netlist_totals": {
+        "resistor": 17,
+        "led": 25,
+        "wire": 41
+      },
+      "report_totals": {
+        "resistor": 17,
+        "led": 25,
+        "wire": 41
+      },
+      "mcu_in_netlists": 11,
+      "mcu_in_reports": 11,
+      "agree": true,
+      "terminal_lines": [
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_092914_075.jpg: 4 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_092941_233.jpg: 4 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_093008_872.jpg: 7 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261215_093022_344.jpg: 7 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092754_401.jpg: 6 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092801_074.jpg: 11 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092813_302.jpg: 10 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_092826_744.jpg: 8 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094058_093.jpg: 9 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094105_433.jpg: 6 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094111_626.jpg: 7 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094120_572.jpg: 10 components",
+        "Circuit for evaluation/levi/Arduino pics/IMG_20261216_094131_739.jpg: 5 components"
+      ],
+      "terminal_log": {
+        "file": "/home/student/vpillai/cs470/resistor-pose-inference/results_final_gnd2/terminal_output.log",
+        "lines": 13,
+        "printed_total": 94,
+        "reports_total": 94,
+        "differing_photos": {},
+        "agree": true
+      }
+    }
+  ],
+  "representative_images": {
+    "baseline": {
+      "best": [
+        [
+          "IMG_20261216_094105_433",
+          0.538,
+          "results_final_batch/circuit/final_circuit_manifest/annotated/IMG_20261216_094105_433.png",
+          false
+        ],
+        [
+          "IMG_20261216_092801_074",
+          0.353,
+          "results_final_batch/circuit/final_circuit_manifest/annotated/IMG_20261216_092801_074.png",
+          false
+        ]
+      ],
+      "worst": [
+        [
+          "IMG_20261216_092826_744",
+          0.2,
+          "results_final_batch/circuit/final_circuit_manifest/annotated/IMG_20261216_092826_744.png"
+        ],
+        [
+          "IMG_20261215_093008_872",
+          0.143,
+          "results_final_batch/circuit/final_circuit_manifest/annotated/IMG_20261215_093008_872.png"
+        ]
+      ],
+      "mcu_not_assigned": [
+        [
+          "IMG_20261215_092914_075",
+          "rejected",
+          "results_final_batch/circuit/final_circuit_manifest/annotated/IMG_20261215_092914_075.png"
+        ],
+        [
+          "IMG_20261215_092941_233",
+          "unconfirmed",
+          "results_final_batch/circuit/final_circuit_manifest/annotated/IMG_20261215_092941_233.png"
+        ]
+      ]
+    },
+    "low_confidence": {
+      "best": [
+        [
+          "IMG_20261216_094105_433",
+          0.529,
+          "results_final_low_conf/circuit/final_circuit_low_conf/annotated/IMG_20261216_094105_433.png",
+          false
+        ],
+        [
+          "IMG_20261216_092801_074",
+          0.4,
+          "results_final_low_conf/circuit/final_circuit_low_conf/annotated/IMG_20261216_092801_074.png",
+          false
+        ]
+      ],
+      "worst": [
+        [
+          "IMG_20261216_092826_744",
+          0.25,
+          "results_final_low_conf/circuit/final_circuit_low_conf/annotated/IMG_20261216_092826_744.png"
+        ],
+        [
+          "IMG_20261215_092941_233",
+          0.217,
+          "results_final_low_conf/circuit/final_circuit_low_conf/annotated/IMG_20261215_092941_233.png"
+        ]
+      ],
+      "mcu_not_assigned": [
+        [
+          "IMG_20261215_092914_075",
+          "rejected",
+          "results_final_low_conf/circuit/final_circuit_low_conf/annotated/IMG_20261215_092914_075.png"
+        ],
+        [
+          "IMG_20261215_092941_233",
+          "unconfirmed",
+          "results_final_low_conf/circuit/final_circuit_low_conf/annotated/IMG_20261215_092941_233.png"
+        ]
+      ]
+    },
+    "balanced": {
+      "best": [
+        [
+          "IMG_20261216_094105_433",
+          0.538,
+          "results_final_balanced/circuit/final_circuit_balanced/annotated/IMG_20261216_094105_433.png",
+          false
+        ],
+        [
+          "IMG_20261216_094131_739",
+          0.417,
+          "results_final_balanced/circuit/final_circuit_balanced/annotated/IMG_20261216_094131_739.png",
+          false
+        ]
+      ],
+      "worst": [
+        [
+          "IMG_20261216_092826_744",
+          0.2,
+          "results_final_balanced/circuit/final_circuit_balanced/annotated/IMG_20261216_092826_744.png"
+        ],
+        [
+          "IMG_20261215_093008_872",
+          0.143,
+          "results_final_balanced/circuit/final_circuit_balanced/annotated/IMG_20261215_093008_872.png"
+        ]
+      ],
+      "mcu_not_assigned": [
+        [
+          "IMG_20261215_092914_075",
+          "rejected",
+          "results_final_balanced/circuit/final_circuit_balanced/annotated/IMG_20261215_092914_075.png"
+        ],
+        [
+          "IMG_20261215_092941_233",
+          "unconfirmed",
+          "results_final_balanced/circuit/final_circuit_balanced/annotated/IMG_20261215_092941_233.png"
+        ]
+      ]
+    },
+    "gnd2": {
+      "best": [
+        [
+          "IMG_20261216_094105_433",
+          0.538,
+          "results_final_gnd2/circuit/final_circuit_gnd2/annotated/IMG_20261216_094105_433.png",
+          false
+        ],
+        [
+          "IMG_20261216_094131_739",
+          0.417,
+          "results_final_gnd2/circuit/final_circuit_gnd2/annotated/IMG_20261216_094131_739.png",
+          false
+        ]
+      ],
+      "worst": [
+        [
+          "IMG_20261216_092826_744",
+          0.2,
+          "results_final_gnd2/circuit/final_circuit_gnd2/annotated/IMG_20261216_092826_744.png"
+        ],
+        [
+          "IMG_20261215_093008_872",
+          0.143,
+          "results_final_gnd2/circuit/final_circuit_gnd2/annotated/IMG_20261215_093008_872.png"
+        ]
+      ],
+      "mcu_not_assigned": [
+        [
+          "IMG_20261215_092914_075",
+          "rejected",
+          "results_final_gnd2/circuit/final_circuit_gnd2/annotated/IMG_20261215_092914_075.png"
+        ],
+        [
+          "IMG_20261215_092941_233",
+          "unconfirmed",
+          "results_final_gnd2/circuit/final_circuit_gnd2/annotated/IMG_20261215_092941_233.png"
+        ]
+      ]
+    }
+  },
+  "comparison": {
+    "a": "balanced",
+    "b": "gnd2",
+    "photos": 13,
+    "rows": [
+      {
+        "photo": "IMG_20261215_092914_075",
+        "config": "config_01",
+        "components_identical": true,
+        "mcu_pins_identical": true,
+        "status_a": "not_validated",
+        "status_b": "not_validated",
+        "reason_a": "MCU not assigned",
+        "reason_b": "MCU not assigned",
+        "findings_a": 0,
+        "findings_b": 0,
+        "conflicts_a": 0,
+        "conflicts_b": 0,
+        "exported_pins_a": 0,
+        "exported_pins_b": 0,
+        "reconstructed_a": false,
+        "reconstructed_b": false
+      },
+      {
+        "photo": "IMG_20261215_092941_233",
+        "config": "config_01",
+        "components_identical": true,
+        "mcu_pins_identical": true,
+        "status_a": "not_validated",
+        "status_b": "not_validated",
+        "reason_a": "MCU not assigned",
+        "reason_b": "MCU not assigned",
+        "findings_a": 0,
+        "findings_b": 0,
+        "conflicts_a": 0,
+        "conflicts_b": 0,
+        "exported_pins_a": 0,
+        "exported_pins_b": 0,
+        "reconstructed_a": false,
+        "reconstructed_b": false
+      },
+      {
+        "photo": "IMG_20261215_093008_872",
+        "config": "config_01",
+        "components_identical": true,
+        "mcu_pins_identical": true,
+        "status_a": "not_validated",
+        "status_b": "not_validated",
+        "reason_a": "part reaches another omitted contact (USB, AREF)",
+        "reason_b": "part reaches another omitted contact (USB, AREF)",
+        "findings_a": 1,
+        "findings_b": 1,
+        "conflicts_a": 1,
+        "conflicts_b": 1,
+        "exported_pins_a": 25,
+        "exported_pins_b": 25,
+        "reconstructed_a": false,
+        "reconstructed_b": false
+      },
+      {
+        "photo": "IMG_20261215_093022_344",
+        "config": "config_01",
+        "components_identical": true,
+        "mcu_pins_identical": true,
+        "status_a": "not_validated",
+        "status_b": "general_rules_pass",
+        "reason_a": "part reaches the unselected ground contact",
+        "reason_b": "",
+        "findings_a": 0,
+        "findings_b": 0,
+        "conflicts_a": 0,
+        "conflicts_b": 0,
+        "exported_pins_a": 25,
+        "exported_pins_b": 3,
+        "reconstructed_a": false,
+        "reconstructed_b": false
+      },
+      {
+        "photo": "IMG_20261216_092754_401",
+        "config": "config_02",
+        "components_identical": true,
+        "mcu_pins_identical": true,
+        "status_a": "not_validated",
+        "status_b": "problems_found",
+        "reason_a": "part reaches the unselected ground contact",
+        "reason_b": "",
+        "findings_a": 1,
+        "findings_b": 1,
+        "conflicts_a": 0,
+        "conflicts_b": 0,
+        "exported_pins_a": 25,
+        "exported_pins_b": 2,
+        "reconstructed_a": false,
+        "reconstructed_b": false
+      },
+      {
+        "photo": "IMG_20261216_092801_074",
+        "config": "config_02",
+        "components_identical": true,
+        "mcu_pins_identical": true,
+        "status_a": "problems_found",
+        "status_b": "not_validated",
+        "reason_a": "",
+        "reason_b": "part reaches the unselected ground contact",
+        "findings_a": 0,
+        "findings_b": 0,
+        "conflicts_a": 4,
+        "conflicts_b": 4,
+        "exported_pins_a": 3,
+        "exported_pins_b": 25,
+        "reconstructed_a": false,
+        "reconstructed_b": false
+      },
+      {
+        "photo": "IMG_20261216_092813_302",
+        "config": "config_02",
+        "components_identical": true,
+        "mcu_pins_identical": true,
+        "status_a": "problems_found",
+        "status_b": "not_validated",
+        "reason_a": "",
+        "reason_b": "part reaches the unselected ground contact",
+        "findings_a": 0,
+        "findings_b": 0,
+        "conflicts_a": 1,
+        "conflicts_b": 1,
+        "exported_pins_a": 2,
+        "exported_pins_b": 25,
+        "reconstructed_a": false,
+        "reconstructed_b": false
+      },
+      {
+        "photo": "IMG_20261216_092826_744",
+        "config": "config_02",
+        "components_identical": true,
+        "mcu_pins_identical": true,
+        "status_a": "not_validated",
+        "status_b": "problems_found",
+        "reason_a": "part reaches the unselected ground contact",
+        "reason_b": "",
+        "findings_a": 0,
+        "findings_b": 0,
+        "conflicts_a": 2,
+        "conflicts_b": 2,
+        "exported_pins_a": 25,
+        "exported_pins_b": 4,
+        "reconstructed_a": false,
+        "reconstructed_b": false
+      },
+      {
+        "photo": "IMG_20261216_094058_093",
+        "config": "config_03",
+        "components_identical": true,
+        "mcu_pins_identical": true,
+        "status_a": "not_validated",
+        "status_b": "not_validated",
+        "reason_a": "part reaches the unselected ground contact",
+        "reason_b": "part reaches the unselected ground contact",
+        "findings_a": 1,
+        "findings_b": 1,
+        "conflicts_a": 3,
+        "conflicts_b": 3,
+        "exported_pins_a": 25,
+        "exported_pins_b": 25,
+        "reconstructed_a": false,
+        "reconstructed_b": false
+      },
+      {
+        "photo": "IMG_20261216_094105_433",
+        "config": "config_03",
+        "components_identical": true,
+        "mcu_pins_identical": true,
+        "status_a": "general_rules_pass",
+        "status_b": "general_rules_pass",
+        "reason_a": "",
+        "reason_b": "",
+        "findings_a": 0,
+        "findings_b": 0,
+        "conflicts_a": 0,
+        "conflicts_b": 0,
+        "exported_pins_a": 3,
+        "exported_pins_b": 3,
+        "reconstructed_a": false,
+        "reconstructed_b": false
+      },
+      {
+        "photo": "IMG_20261216_094111_626",
+        "config": "config_03",
+        "components_identical": true,
+        "mcu_pins_identical": true,
+        "status_a": "not_validated",
+        "status_b": "problems_found",
+        "reason_a": "part reaches the unselected ground contact",
+        "reason_b": "",
+        "findings_a": 0,
+        "findings_b": 0,
+        "conflicts_a": 1,
+        "conflicts_b": 1,
+        "exported_pins_a": 25,
+        "exported_pins_b": 2,
+        "reconstructed_a": false,
+        "reconstructed_b": false
+      },
+      {
+        "photo": "IMG_20261216_094120_572",
+        "config": "config_03",
+        "components_identical": true,
+        "mcu_pins_identical": true,
+        "status_a": "problems_found",
+        "status_b": "problems_found",
+        "reason_a": "",
+        "reason_b": "",
+        "findings_a": 1,
+        "findings_b": 1,
+        "conflicts_a": 6,
+        "conflicts_b": 6,
+        "exported_pins_a": 5,
+        "exported_pins_b": 5,
+        "reconstructed_a": false,
+        "reconstructed_b": false
+      },
+      {
+        "photo": "IMG_20261216_094131_739",
+        "config": "config_03",
+        "components_identical": true,
+        "mcu_pins_identical": true,
+        "status_a": "not_validated",
+        "status_b": "problems_found",
+        "reason_a": "part reaches the unselected ground contact",
+        "reason_b": "",
+        "findings_a": 0,
+        "findings_b": 1,
+        "conflicts_a": 2,
+        "conflicts_b": 2,
+        "exported_pins_a": 25,
+        "exported_pins_b": 2,
+        "reconstructed_a": false,
+        "reconstructed_b": false
+      }
+    ],
+    "components_identical_photos": 13,
+    "mcu_identical_photos": 13,
+    "status_changed_photos": 7,
+    "ground_strip_endpoints": {
+      "balanced": {
+        "expected_GND1": 0,
+        "predicted_GND1": 7,
+        "expected_GND2": 26,
+        "predicted_GND2": 8
+      },
+      "gnd2": {
+        "expected_GND1": 0,
+        "predicted_GND1": 7,
+        "expected_GND2": 26,
+        "predicted_GND2": 8
+      }
+    }
+  },
+  "stone_cli": {
+    "baseline": [
+      {
+        "experiment": "baseline",
+        "photo": "IMG_20261215_092914_075",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "baseline",
+        "photo": "IMG_20261215_092941_233",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "baseline",
+        "photo": "IMG_20261215_093008_872",
+        "exit_code": 1,
+        "findings": 1,
+        "kinds": "shorted_component",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "baseline",
+        "photo": "IMG_20261215_093022_344",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "baseline",
+        "photo": "IMG_20261216_092754_401",
+        "exit_code": 1,
+        "findings": 1,
+        "kinds": "shorted_component",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "baseline",
+        "photo": "IMG_20261216_092801_074",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "problems_found"
+      },
+      {
+        "experiment": "baseline",
+        "photo": "IMG_20261216_092813_302",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "problems_found"
+      },
+      {
+        "experiment": "baseline",
+        "photo": "IMG_20261216_092826_744",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "baseline",
+        "photo": "IMG_20261216_094058_093",
+        "exit_code": 1,
+        "findings": 1,
+        "kinds": "shorted_component",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "baseline",
+        "photo": "IMG_20261216_094105_433",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "general_rules_pass"
+      },
+      {
+        "experiment": "baseline",
+        "photo": "IMG_20261216_094111_626",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "baseline",
+        "photo": "IMG_20261216_094120_572",
+        "exit_code": 1,
+        "findings": 1,
+        "kinds": "shorted_component",
+        "readable": true,
+        "pipeline_status": "problems_found"
+      },
+      {
+        "experiment": "baseline",
+        "photo": "IMG_20261216_094131_739",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      }
+    ],
+    "low_confidence": [
+      {
+        "experiment": "low_confidence",
+        "photo": "IMG_20261215_092914_075",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "low_confidence",
+        "photo": "IMG_20261215_092941_233",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "low_confidence",
+        "photo": "IMG_20261215_093008_872",
+        "exit_code": 1,
+        "findings": 2,
+        "kinds": "shorted_component",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "low_confidence",
+        "photo": "IMG_20261215_093022_344",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "low_confidence",
+        "photo": "IMG_20261216_092754_401",
+        "exit_code": 1,
+        "findings": 1,
+        "kinds": "shorted_component",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "low_confidence",
+        "photo": "IMG_20261216_092801_074",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "low_confidence",
+        "photo": "IMG_20261216_092813_302",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "problems_found"
+      },
+      {
+        "experiment": "low_confidence",
+        "photo": "IMG_20261216_092826_744",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "low_confidence",
+        "photo": "IMG_20261216_094058_093",
+        "exit_code": 1,
+        "findings": 1,
+        "kinds": "shorted_component",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "low_confidence",
+        "photo": "IMG_20261216_094105_433",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "low_confidence",
+        "photo": "IMG_20261216_094111_626",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "low_confidence",
+        "photo": "IMG_20261216_094120_572",
+        "exit_code": 1,
+        "findings": 2,
+        "kinds": "short_circuit;shorted_component",
+        "readable": true,
+        "pipeline_status": "problems_found"
+      },
+      {
+        "experiment": "low_confidence",
+        "photo": "IMG_20261216_094131_739",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      }
+    ],
+    "balanced": [
+      {
+        "experiment": "balanced",
+        "photo": "IMG_20261215_092914_075",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "balanced",
+        "photo": "IMG_20261215_092941_233",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "balanced",
+        "photo": "IMG_20261215_093008_872",
+        "exit_code": 1,
+        "findings": 1,
+        "kinds": "shorted_component",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "balanced",
+        "photo": "IMG_20261215_093022_344",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "balanced",
+        "photo": "IMG_20261216_092754_401",
+        "exit_code": 1,
+        "findings": 1,
+        "kinds": "shorted_component",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "balanced",
+        "photo": "IMG_20261216_092801_074",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "problems_found"
+      },
+      {
+        "experiment": "balanced",
+        "photo": "IMG_20261216_092813_302",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "problems_found"
+      },
+      {
+        "experiment": "balanced",
+        "photo": "IMG_20261216_092826_744",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "balanced",
+        "photo": "IMG_20261216_094058_093",
+        "exit_code": 1,
+        "findings": 1,
+        "kinds": "shorted_component",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "balanced",
+        "photo": "IMG_20261216_094105_433",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "general_rules_pass"
+      },
+      {
+        "experiment": "balanced",
+        "photo": "IMG_20261216_094111_626",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "balanced",
+        "photo": "IMG_20261216_094120_572",
+        "exit_code": 1,
+        "findings": 1,
+        "kinds": "shorted_component",
+        "readable": true,
+        "pipeline_status": "problems_found"
+      },
+      {
+        "experiment": "balanced",
+        "photo": "IMG_20261216_094131_739",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      }
+    ],
+    "gnd2": [
+      {
+        "experiment": "gnd2",
+        "photo": "IMG_20261215_092914_075",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "gnd2",
+        "photo": "IMG_20261215_092941_233",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "gnd2",
+        "photo": "IMG_20261215_093008_872",
+        "exit_code": 1,
+        "findings": 1,
+        "kinds": "shorted_component",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "gnd2",
+        "photo": "IMG_20261215_093022_344",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "general_rules_pass"
+      },
+      {
+        "experiment": "gnd2",
+        "photo": "IMG_20261216_092754_401",
+        "exit_code": 1,
+        "findings": 1,
+        "kinds": "shorted_component",
+        "readable": true,
+        "pipeline_status": "problems_found"
+      },
+      {
+        "experiment": "gnd2",
+        "photo": "IMG_20261216_092801_074",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "gnd2",
+        "photo": "IMG_20261216_092813_302",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "gnd2",
+        "photo": "IMG_20261216_092826_744",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "problems_found"
+      },
+      {
+        "experiment": "gnd2",
+        "photo": "IMG_20261216_094058_093",
+        "exit_code": 1,
+        "findings": 1,
+        "kinds": "shorted_component",
+        "readable": true,
+        "pipeline_status": "not_validated"
+      },
+      {
+        "experiment": "gnd2",
+        "photo": "IMG_20261216_094105_433",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "general_rules_pass"
+      },
+      {
+        "experiment": "gnd2",
+        "photo": "IMG_20261216_094111_626",
+        "exit_code": 0,
+        "findings": 0,
+        "kinds": "",
+        "readable": true,
+        "pipeline_status": "problems_found"
+      },
+      {
+        "experiment": "gnd2",
+        "photo": "IMG_20261216_094120_572",
+        "exit_code": 1,
+        "findings": 1,
+        "kinds": "shorted_component",
+        "readable": true,
+        "pipeline_status": "problems_found"
+      },
+      {
+        "experiment": "gnd2",
+        "photo": "IMG_20261216_094131_739",
+        "exit_code": 1,
+        "findings": 1,
+        "kinds": "led_without_resistor",
+        "readable": true,
+        "pipeline_status": "problems_found"
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+grouping,experiment,photo,config_compared,config_as_provided,status,reasons,gt_d0,gt_a5,pred_d0,pred_a5,d0_exact,a5_exact,d0_strip,a5_strip,derived_exact_correct,derived_strip_correct,derived_pins,exported_mcu_pins,ground_contact_configured
+as_provided,baseline,IMG_20261215_092914_075,config_01,config_01,rejected,pins not confirmed (rejected: neither method accepted the photo),d4,h4,,,False,False,False,False,0,0,26,,GND1
+as_provided,baseline,IMG_20261215_092941_233,config_01,config_01,unconfirmed,pins not confirmed (unconfirmed: only sift accepted (orb: low inlier ratio)),d4,h4,,,False,False,False,False,0,0,26,,GND1
+as_provided,baseline,IMG_20261215_093008_872,config_01,config_01,assigned,,d4,h4,d4,h4,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,baseline,IMG_20261215_093022_344,config_01,config_01,assigned,,d4,h4,d4,h4,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,baseline,IMG_20261216_092754_401,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,baseline,IMG_20261216_092801_074,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"D1,D2,GND",GND1
+as_provided,baseline,IMG_20261216_092813_302,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"D2,GND",GND1
+as_provided,baseline,IMG_20261216_092826_744,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,baseline,IMG_20261216_094058_093,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,baseline,IMG_20261216_094105_433,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"D3,D4,GND",GND1
+as_provided,baseline,IMG_20261216_094111_626,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,baseline,IMG_20261216_094120_572,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"5V,D5,D7,GND,RST",GND1
+as_provided,baseline,IMG_20261216_094131_739,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,low_confidence,IMG_20261215_092914_075,config_01,config_01,rejected,pins not confirmed (rejected: neither method accepted the photo),d4,h4,,,False,False,False,False,0,0,26,,GND1
+as_provided,low_confidence,IMG_20261215_092941_233,config_01,config_01,unconfirmed,pins not confirmed (unconfirmed: only sift accepted (orb: low inlier ratio)),d4,h4,,,False,False,False,False,0,0,26,,GND1
+as_provided,low_confidence,IMG_20261215_093008_872,config_01,config_01,assigned,,d4,h4,d4,h4,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,low_confidence,IMG_20261215_093022_344,config_01,config_01,assigned,,d4,h4,d4,h4,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,low_confidence,IMG_20261216_092754_401,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,low_confidence,IMG_20261216_092801_074,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,low_confidence,IMG_20261216_092813_302,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"D2,GND",GND1
+as_provided,low_confidence,IMG_20261216_092826_744,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,low_confidence,IMG_20261216_094058_093,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,low_confidence,IMG_20261216_094105_433,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,low_confidence,IMG_20261216_094111_626,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,low_confidence,IMG_20261216_094120_572,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"3V,5V,D5,D6,D7,GND,RST",GND1
+as_provided,low_confidence,IMG_20261216_094131_739,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,balanced,IMG_20261215_092914_075,config_01,config_01,rejected,pins not confirmed (rejected: neither method accepted the photo),d4,h4,,,False,False,False,False,0,0,26,,GND1
+as_provided,balanced,IMG_20261215_092941_233,config_01,config_01,unconfirmed,pins not confirmed (unconfirmed: only sift accepted (orb: low inlier ratio)),d4,h4,,,False,False,False,False,0,0,26,,GND1
+as_provided,balanced,IMG_20261215_093008_872,config_01,config_01,assigned,,d4,h4,d4,h4,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,balanced,IMG_20261215_093022_344,config_01,config_01,assigned,,d4,h4,d4,h4,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,balanced,IMG_20261216_092754_401,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,balanced,IMG_20261216_092801_074,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"D1,D2,GND",GND1
+as_provided,balanced,IMG_20261216_092813_302,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"D2,GND",GND1
+as_provided,balanced,IMG_20261216_092826_744,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,balanced,IMG_20261216_094058_093,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,balanced,IMG_20261216_094105_433,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"D3,D4,GND",GND1
+as_provided,balanced,IMG_20261216_094111_626,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,balanced,IMG_20261216_094120_572,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"5V,D5,D7,GND,RST",GND1
+as_provided,balanced,IMG_20261216_094131_739,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND1
+as_provided,gnd2,IMG_20261215_092914_075,config_01,config_01,rejected,pins not confirmed (rejected: neither method accepted the photo),d4,h4,,,False,False,False,False,0,0,26,,GND2
+as_provided,gnd2,IMG_20261215_092941_233,config_01,config_01,unconfirmed,pins not confirmed (unconfirmed: only sift accepted (orb: low inlier ratio)),d4,h4,,,False,False,False,False,0,0,26,,GND2
+as_provided,gnd2,IMG_20261215_093008_872,config_01,config_01,assigned,,d4,h4,d4,h4,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND2
+as_provided,gnd2,IMG_20261215_093022_344,config_01,config_01,assigned,,d4,h4,d4,h4,True,True,True,True,26,26,26,"D3,D4,GND",GND2
+as_provided,gnd2,IMG_20261216_092754_401,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"D1,GND",GND2
+as_provided,gnd2,IMG_20261216_092801_074,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND2
+as_provided,gnd2,IMG_20261216_092813_302,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND2
+as_provided,gnd2,IMG_20261216_092826_744,config_02,config_02,assigned,,d23,h23,d23,h23,True,True,True,True,26,26,26,"D0,D2,GND,VIN",GND2
+as_provided,gnd2,IMG_20261216_094058_093,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"3V,5V,A0,A1,A2,A3,A4,A5,D0,D1,D10,D11,D12,D13,D2,D3,D4,D5,D6,D7,D8,D9,GND,RST,VIN",GND2
+as_provided,gnd2,IMG_20261216_094105_433,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"D3,D4,GND",GND2
+as_provided,gnd2,IMG_20261216_094111_626,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"D3,GND",GND2
+as_provided,gnd2,IMG_20261216_094120_572,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"5V,D5,D7,GND,RST",GND2
+as_provided,gnd2,IMG_20261216_094131_739,config_03,config_03,assigned,,d42,h42,d42,h42,True,True,True,True,26,26,26,"GND,VIN",GND2
