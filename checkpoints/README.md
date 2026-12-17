@@ -1,1 +1,1 @@
-The example commands assume you put checkpoints here from https://drive.google.com/drive/folders/1q1aeZAD8EObkU-Xv94Z3PWu0Ct1-8Mno?usp=drive_link
+The example commands assume you put checkpoints here from https://drive.google.com/drive/folders/1q1aeZAD8EObkU-Xv94Z3PWu0Ct1-8Mno?usp=drive_link (for Hartley's resistor models) and from https://drive.google.com/drive/folders/1AowBgTczSIwv6dZx0al6u9jUiroIr_SL?usp=sharing (for Daniel's wire/led models)
