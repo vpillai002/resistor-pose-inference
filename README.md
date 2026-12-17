@@ -15,6 +15,14 @@ uv sync
 ```
 Will install the dependencies. This may take a while if you have slow internet and don't happen to already have the correct torch and cuda versions installed
 
+The Drive folder holds the resistor checkpoints only. The LED and jumper wire checkpoints used by the combined circuit and the final evaluation (`led_round2.pth`, `wire_round2.pth`) are not in that folder or in this repository (`checkpoints/*` is ignored by Git): get them from Daniel through the team's channel. The files the final evaluation used had these SHA-256 hashes, so you can confirm you have the same ones:
+
+```
+9c6220f3cd78e34bfa2d62fce6c0051dc86e9b734d3cd9185c8ed9e67e241fc9  checkpoints/rf-detr-704-square-norm-synth10kv0-rp170.pth
+9f6516c7a3b838987b146f84a4d40c96db3254b27d89a5848f6ef1acd2730af0  checkpoints/led_round2.pth
+ef0ad4aece06ae2282ce792cbfabc9fbfa3444ffb1a11ab95063d0550a652383  checkpoints/wire_round2.pth
+```
+
 
 ## Usage
 
@@ -174,9 +182,9 @@ unzip -q "$metro_zip" -d "$metro_assets" &&
   cp "$metro_assets/metro_mini_hole_mapper/tests/sample.jpg" metro_mini/tests/
 ```
 
-`metro_mini/phase4/reference/metro_mini_front.png` is required at runtime. The runtime also uses the checked-in reference JSON, camera calibration and CAD pin coordinates. `metro_mini/tests/sample.jpg` is only needed for the photographic test and demonstration. Both photographs are ignored by Git pending redistribution permission.
+`metro_mini/phase4/reference/metro_mini_front.png` is required at runtime. The runtime also uses the checked-in reference JSON, camera calibration and CAD pin coordinates. `metro_mini/tests/sample.jpg` is only needed for the photographic test and demonstration. Both photographs are currently **checked in** (commit `28e28d8`, so a fresh clone already has them and the copy step above is only needed if they are missing or fail the checksum), although `.gitignore` still lists them as "redistribution permission pending". Levi is resolving that permission question; until then, treat them as not cleared for redistribution outside the team. The authorized source is the archive above.
 
-Breadboard-Classifier downloads and verifies its corner model, `fastvit_sa24_h_e_bifpn_256_fp32.onnx`, on first use. For offline use, set `BREADBOARD_MODEL_DIR` to the directory containing an authorized copy. This example uses a `breadboard-models` directory next to the checkout. Verify the file before use:
+Breadboard-Classifier downloads and verifies its corner model, `fastvit_sa24_h_e_bifpn_256_fp32.onnx`, on first use. By default it is stored inside the installed package's environment (`data/models` next to `site-packages`), so a recreated `.venv` downloads it again. For offline use, set `BREADBOARD_MODEL_DIR` to the directory containing an authorized copy. This example uses a `breadboard-models` directory next to the checkout. Verify the file before use:
 
 ```bash
 export BREADBOARD_MODEL_DIR="$PWD/../breadboard-models"
@@ -278,6 +286,111 @@ A manifest does not need every model: with only the resistor and LED models the 
 3. Run the command above on a photo whose circuit you know, and compare the `report` and the annotated image with the board.
 
 No code changes are needed for it. The same applies to a retrained resistor or LED model: edit its entry.
+
+## Final evaluation (CS 470)
+
+`scripts/evaluate_circuits.py` scores saved combined-circuit results against a hand-confirmed ground truth. It is separate from inference: it never runs a model, never rectifies a photograph, and never writes into an experiment directory. Everything below is from [`evaluation/final_metrics_corrected/`](evaluation/final_metrics_corrected/). `evaluation_report.md` there has every table with its denominators; `summary.json`, `summary.csv`, `per_image.csv`, `per_component.csv`, `mcu_evaluation.csv` and `stone_cli_check.csv` hold the numbers.
+
+### Ground truth
+
+[`evaluation/levi/three_circuit_configurations.json`](evaluation/levi/three_circuit_configurations.json) describes three physical circuits, each with 2 resistors, 2 LEDs and 4 jumper wires, photographed 13 times in total. Coordinates are the breadboard's printed labels. The filename associations used are:
+
+| configuration | placement | MCU D0 / A5 | photographs |
+|---|---|---|---|
+| `config_01` | top | `d4` / `h4` | the four `IMG_20261215_*` photographs |
+| `config_02` | middle | `d23` / `h23` | the four `IMG_20261216_0927*` / `0928*` photographs |
+| `config_03` | bottom | `d42` / `h42` | the five `IMG_20261216_0940*` / `0941*` photographs |
+
+Levi told us that an earlier version of this file had wrongly associated two of the configurations with their photographs, and that the ground contact actually used in the circuits was `GND2`. He corrected the associations in the file, and the evaluator uses them exactly as written. As a consistency check only (nothing is changed by it), the evaluator compares them with the automatically detected MCU anchors: for all 11 photographs where an MCU was assigned, the detected D0 and A5 equal the anchors of the configuration the file gives, so no photograph would be regrouped. The file itself still says `status: photo_filenames_assigned_coordinates_not_verified` and `verified: false` for every configuration, and has no resistor values or ground-contact field. **Levi's confirmation of `GND2` is recorded here, not in the file, and no independent verification of the hole coordinates exists.** An earlier evaluation made with the previous associations (a local `evaluation/final_metrics/` directory, not committed) is superseded and should not be quoted.
+
+### Experiments
+
+Per their manifests, all four run the same three RF-DETR checkpoints on CPU, with `canonical` model space and automatic Metro Mini localization (`metro-mini-v2-development-phone`), and they differ only in confidence thresholds and ground contact. They were run on the same 13 photographs.
+
+| experiment | manifest | resistor / LED / wire confidence | `ground_contact` | results directory |
+|---|---|---|---|---|
+| `baseline` | `examples/final_circuit_manifest.json` | 0.50 / 0.10 / 0.60 | `GND1` | `results_final_batch/circuit/final_circuit_manifest` |
+| `low_confidence` | `examples/final_circuit_low_conf.json` | 0.25 / 0.10 / 0.40 | `GND1` | `results_final_low_conf/circuit/final_circuit_low_conf` |
+| `balanced` | `examples/final_circuit_balanced.json` | 0.35 / 0.10 / 0.60 | `GND1` | `results_final_balanced/circuit/final_circuit_balanced` |
+| `gnd2` | `examples/final_circuit_gnd2.json` | 0.35 / 0.10 / 0.60 | `GND2` | `results_final_gnd2/circuit/final_circuit_gnd2` |
+
+**Why `gnd2`.** The ground truth's wires reach the `GND2` strip in every configuration (derived from the anchors and the CAD pin order), and Levi confirmed `GND2` was the contact used. With `GND1` selected, a part reaching the `GND2` strip counts as reaching an omitted contact and blocks validation. `final_circuit_gnd2.json` is the balanced manifest with only `ground_contact` changed, so `balanced` and `gnd2` have identical detections (components identical in 13/13 photographs, same MCU pins) and differ only in validation. The `gnd2` run was made after the other three, with `--input-space raw`; the exact commands of the first three runs were not recorded, and the thresholds are not stored in their results, so they are taken from the manifests. The `GND1` runs are kept as historical results.
+
+### Method
+
+- **Coordinates.** Exported netlists use `physical_holes.py` (row letter reversed, column `n` becomes `64 - n`, rails unchanged); the ground truth uses printed labels. The evaluator converts every exported hole to a printed label **by hole position** with Breadboard-Classifier's template, never by comparing strings (`d4` in one convention is not `d4` in the other). The conversion was checked against every contact in the MCU reports, which carry both names: 1232 contacts, 0 disagreements. Electrical strips come from `breadboard.board.node_of`.
+- **Matching.** Per photograph and component type, predictions and ground-truth components are paired one-to-one (Hungarian assignment). Endpoints are unordered, so a resistor, a wire or an unknown-polarity LED may be matched in either orientation. A pair needs at least one agreeing endpoint under the criterion being scored: `exact` (same hole) or `strip` (same electrical strip).
+- **Metrics.** *Endpoint accuracy over all expected* is endpoints correct / (2 x expected components); it counts missed components as wrong, unlike *given matched*, which overstates. Precision, recall and F1 are on endpoints. This measures where the legs were placed, **not** whether a component's body was found: body detection is not evaluated and needs manual review of the annotated images.
+- **MCU.** Only D0 and A5 are checked against the ground truth. The other 26 contacts are derived from the same CAD file the detector uses, so they test placement and orientation, not the pinout.
+- **Validation.** A general-rule pass means Breadboard-Classifier found nothing wrong with what was detected; it is **not** a correct reconstruction. A circuit counts as reconstructed only if every expected component was matched with both endpoints correct and there are no extra predictions. The CLI check is `python -m breadboard check <vision-json> --json` with no lab, so it too is the general-rule check only.
+
+### Results (13 photographs; 104 expected components, 208 expected endpoints)
+
+Electrical-strip criterion, all component types (expected: 26 resistors, 26 LEDs, 52 wires):
+
+| experiment | predicted components (R/L/W) | matched components | endpoint accuracy over all expected | endpoint precision | endpoint recall | endpoint F1 | components with both endpoints correct |
+|---|---|---|---|---|---|---|---|
+| `baseline` | 74 (8/25/41) | 41 | 23.6% (49/208) | 0.331 (49/148) | 0.236 (49/208) | 0.275 | 8/104 (7.7%) |
+| `low_confidence` | 140 (25/25/90) | 62 | 38.5% (80/208) | 0.286 (80/280) | 0.385 (80/208) | 0.328 | 18/104 (17.3%) |
+| `balanced` | 83 (17/25/41) | 49 | 29.3% (61/208) | 0.367 (61/166) | 0.293 (61/208) | 0.326 | 12/104 (11.5%) |
+| `gnd2` | 83 (17/25/41) | 49 | 29.3% (61/208) | 0.367 (61/166) | 0.293 (61/208) | 0.326 | 12/104 (11.5%) |
+
+Exact-hole endpoint F1 is 0.185, 0.250, 0.241 and 0.241 in the same order. The per-type tables, including exact-hole results, are in the report.
+
+Complete circuits and MCU (counts out of 13 photographs unless stated):
+
+| experiment | JSON exported | general rules pass / problems found / not validated | conflicts (shared-hole; of those cross-model) | Stone CLI exit 0 / exit 1 | MCU assigned / unconfirmed / rejected | D0+A5 correct at strip level, assigned photographs | fully reconstructed circuits |
+|---|---|---|---|---|---|---|---|
+| `baseline` | 13 | 1 / 3 / 9 | 18; 9 | 9 / 4 | 11 / 1 / 1 | 22/22 | 0 |
+| `low_confidence` | 13 | 0 / 2 / 11 | 56; 16 | 9 / 4 | 11 / 1 / 1 | 22/22 | 0 |
+| `balanced` | 13 | 1 / 3 / 9 | 20; 10 | 9 / 4 | 11 / 1 / 1 | 22/22 | 0 |
+| `gnd2` | 13 | 2 / 5 / 6 | 20; 10 | 8 / 5 | 11 / 1 / 1 | 22/22 | 0 |
+
+Conflict counts are totals over photographs, not numbers of photographs. If photographs without an assigned MCU are counted as wrong, D0+A5 are correct for 22/26 anchors (84.6%).
+
+**No photograph was fully reconstructed in any experiment**, at either the exact-hole or the electrical-strip level, and none was graph-equivalent to the ground truth. A general-rule pass is not evidence of a correct circuit: the one `balanced` pass and the two `gnd2` passes are circuits that are missing components.
+
+**`balanced` versus `gnd2`.** Selecting `GND2` reduces "not validated" from 9 to 6; general-rule passes rise from 1 to 2 and problems found from 3 to 5. It is not a uniform improvement: validation status changed in 7 of 13 photographs, and two photographs that had been `problems_found` became `not_validated`. Three photographs remain blocked because a detected part sits on the `GND1` strip, where the ground truth has no part (7 predicted endpoints there against 0 expected; 8 predicted endpoints on the `GND2` strip against 26 expected). The wire rows of `per_component.csv` show that at least some of these are wires one column away from the true ground wire. The CLI exits 0 on 4 of the 6 `gnd2` photographs the pipeline did not validate, because the CLI does not see the blocking problem or the hole conflicts, so passing the CLI says little here.
+
+**Reconciliation.** Netlists, reports and annotated images agree for all four experiments (13 netlists and 13 images each; an MCU in 11 netlists each). The `gnd2` terminal log (`results_final_gnd2/terminal_output.log`) matches the reports: 94 components printed and 94 in the reports, over 13 lines. No terminal logs were saved for the first three experiments; the per-photograph sums reconstructed from their reports are 85, 151 and 94.
+
+### Limitations
+
+- **Zero fully reconstructed circuits.** At best 17.3% of components (`low_confidence`, 18/104) have both endpoints correct at strip level, and endpoint recall is below 0.4 in every run. Missed components and extra predictions dominate (unmatched wire predictions: 19, 57, 19 and 19 for the four runs), and wire endpoints are often one column off.
+- 13 photographs of 3 circuits from one session and one camera. The experiments reuse the same models and photographs, so they are not independent samples, the thresholds were compared on the data they are reported on, and nothing here is a general accuracy estimate.
+- The ground truth records no resistor values and is still marked unverified (see above). Resistor values and LED polarity (unknown by design) are not evaluated.
+- Endpoint matching is not component-body detection; judging bodies needs manual inspection of the annotated images. Hole-level scores are sensitive to one-column errors, so the strip criterion is the electrically meaningful one.
+- The derived MCU pins use the same CAD file as the detector, so they cannot catch an error in it. Photographs with a rejected or unconfirmed MCU score nothing for it (2 of 13).
+- No independently verified reference lab exists, so **no lab equivalence is claimed**. `examples/circuit_lab.json` is a different blink circuit.
+- Conflicting detections are reported, never resolved (see [Checking the circuit](#checking-the-circuit)).
+
+### Reproduce
+
+These are **not** in the repository and must be supplied: the three checkpoints (see [Setup](#setup)), the 13 photographs in `evaluation/levi/Arduino pics/` (ask Levi; they are not committed), the Breadboard-Classifier corner model, and the `results_*` inference outputs (unless you rerun inference). The Metro Mini reference image is checked in (see [Automatic Metro Mini V2 localization](#automatic-metro-mini-v2-localization)). The evaluator itself needs only the committed ground truth and the results directories. Missing photographs are listed as a consistency issue, and missing results directories stop it with a message naming them.
+
+```bash
+uv sync --locked
+
+# 1. Inference (needs the checkpoints, photographs and corner model). It exits with status 1 when any circuit has
+#    problems or is not validated, which is expected for these photographs.
+uv run --offline python inference.py --circuit examples/final_circuit_gnd2.json --input-space raw \
+  -o results_final_gnd2 "evaluation/levi/Arduino pics" 2>&1 | tee results_final_gnd2/terminal_output.log
+
+# 2. Evaluate all four result directories (needs only the results directories)
+uv run --offline python scripts/evaluate_circuits.py --run-stone-cli \
+  --terminal-log gnd2=results_final_gnd2/terminal_output.log --output evaluation/final_metrics_rerun
+
+# 3. Stone's own CLI on one saved netlist (general rules, no lab)
+uv run --offline python -m breadboard check results_final_gnd2/circuit/final_circuit_gnd2/vision-json/<image>.json --json
+
+# 4. Tests
+uv run --locked --offline python -m unittest discover -s tests -t .
+uv run --offline python -m metro_mini.tests.test_mapper
+```
+
+Use a new `--output` directory: the evaluator refuses to overwrite an existing evaluation unless `--overwrite` is given, and refuses to write inside a results directory. Run on the committed results, it reproduces the files in `evaluation/final_metrics_corrected/`. Without the `results_*` directories, two tests that read the real results are skipped and the rest of the suite does not need them.
+
+To evaluate a subset, pass `--experiment NAME=DIR` (the directory containing `batch.json`) once per run. Other options are `--ground-truth`, `--photos`, `--compare A=B` (default `balanced=gnd2`) and `--sensitivity-regrouping` (also evaluate a grouping inferred from the MCU anchors, useful only if a ground truth's grouping is in doubt).
 
 ## API Example
 
@@ -383,6 +496,7 @@ Because resistors are symmetric the choice of which keypoint is kp0 is arbitrary
     - Manual MCU holes are fixed for a batch. Automatic MCU localization requires the calibrated capture setup and abstains when its checks fail
     - Each component type has one model, and conflicting detections (two components in one hole) are only reported, never resolved, so a noisy model makes a circuit that is never `ok`
     - Only resistors, LEDs and jumper wires. Sensors, buttons and a coin cell are not supported
+    - The final evaluation found no fully reconstructed circuit; see [Final evaluation](#final-evaluation-cs-470)
     - LED polarity stays unknown, so the checker matches an LED either way round
     - An automatically saved netlist is tied to the lab it was run with: the pins it keeps depend on that lab, so check it against the same lab (or rerun). Without a lab only the general rules run
     - Only the pins a detected part reaches are saved besides the lab's and the ground. A part that reaches USB, AREF or the second ground blocks validation instead of being checked

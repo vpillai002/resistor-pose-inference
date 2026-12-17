@@ -325,6 +325,26 @@ class EndToEndTests(unittest.TestCase):
             self.assertTrue((root / "out" / "stone_cli_check.csv").exists())
             self.assertIn("no lab equivalence is claimed", (root / "out" / "evaluation_report.md").read_text())
 
+    def test_missing_inference_outputs_give_a_clear_error_not_a_traceback(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.build(root)
+            args = self.args(root)
+            args.experiment = ["baseline=exp", "absent=nowhere"]
+            with self.assertRaises(SystemExit) as caught:
+                ev.run(args)
+            self.assertIn("absent=nowhere", str(caught.exception))
+            self.assertFalse((root / "out").exists())
+
+    def test_csv_files_use_lf_line_endings(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.build(root)
+            ev.run(self.args(root, run_stone_cli=True))
+            for csv_file in (root / "out").glob("*.csv"):
+                data = csv_file.read_bytes()
+                self.assertTrue(data.endswith(b"\n") and b"\r" not in data, csv_file.name)
+
     def test_an_existing_evaluation_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

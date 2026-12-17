@@ -768,7 +768,7 @@ def compare_experiments(a: Experiment, b: Experiment, result: dict, grouping: st
 def write_csv(path: Path, rows: list[dict]) -> None:
     columns = list(dict.fromkeys(k for r in rows for k in r))
     with open(path, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=columns)
+        w = csv.DictWriter(f, fieldnames=columns, lineterminator="\n")  # LF, so git does not flag the files
         w.writeheader()
         for r in rows:
             w.writerow({k: ("" if v is None else (round(v, 4) if isinstance(v, float) else v)) for k, v in r.items()})
@@ -1209,6 +1209,12 @@ def _clean(o):
 def run(args) -> dict:
     root = Path(args.root).resolve()
     coords = Coordinates()
+    if not (root / args.ground_truth).exists():
+        raise SystemExit(f"ground truth not found: {root / args.ground_truth}")
+    missing = [spec for spec in args.experiment if not (root / spec.split("=", 1)[1] / "batch.json").exists()]
+    if missing:
+        raise SystemExit("these experiments have no batch.json (their inference outputs are not in this checkout; supply them or "
+                         "pass --experiment NAME=DIR only for the runs you have): " + ", ".join(missing))
     gt = load_ground_truth(root / args.ground_truth)
     experiments = {}
     for spec in args.experiment:
